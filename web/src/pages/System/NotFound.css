@@ -1,0 +1,61 @@
+/* src/pages/System/NotFound.css */
+
+.not-found-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #f9f9fb; 
+  font-family: 'Inter', system-ui, sans-serif;
+  padding: 2rem;
+  box-sizing: border-box;
+}
+
+.not-found-content {
+  text-align: center;
+  max-width: 450px;
+}
+
+.not-found-icon {
+  font-size: 3.5rem;
+  margin-bottom: 1rem;
+  filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.05));
+}
+
+.not-found-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #1e293b; /* Cinza Grafite Escuro */
+  margin: 0 0 0.5rem 0;
+}
+
+.not-found-message {
+  font-size: 1rem;
+  color: #64748b; /* Cinza/Prata Escovado */
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+/* Botão Prata Minimalista */
+.silver-action-button {
+  background-color: #e2e8f0; /* Prata Claro */
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.silver-action-button:hover {
+  background-color: #cbd5e1; /* Prata um pouco mais escuro no hover */
+  border-color: #94a3b8;
+  transform: translateY(-1px);
+}
+
+.silver-action-button:active {
+  transform: translateY(0);
+}

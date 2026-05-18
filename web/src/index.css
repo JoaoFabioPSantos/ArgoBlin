@@ -1,0 +1,11 @@
+:root {
+  --bg-perola: #f9f9fb;      
+  --prata-claro: #e2e8f0;     
+  --prata-escovado: #94a3b8;  
+  --texto-principal: #1e293b; 
+  --action-prata: #cbd5e1;    
+  
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--bg-perola);
+  color: var(--texto-principal);
+}
