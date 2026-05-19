@@ -1,7 +1,7 @@
 // src/pages/Dashboard/PlayerDashboard.tsx
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, SlidersHorizontal, CalendarDays, ArrowLeftRight } from 'lucide-react';
+import { Search, SlidersHorizontal, CalendarDays, ArrowLeftRight, KeyRound, User, X } from 'lucide-react';
 import DashboardHeader from '../../../components/Dashboard/DashboardHeader';
 import './PlayerDashboard.css';
 
@@ -29,16 +29,21 @@ export default function PlayerDashboard() {
   const [filterStatus, setFilterStatus] = useState<string>('todos');
   const [sortDateThreshold, setSortDateThreshold] = useState<string>('');
 
-  // Banco de dados fake do jogador (Apenas campanhas ativas ou concluídas aparecem aqui)
-  const mockCampaigns: CampaignMock[] = [
+  // Estados do Modal de Nova Expedição
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [inviteCode, setInviteCode] = useState<string>('');
+  const [characterName, setCharacterName] = useState<string>('');
+
+  // Banco de dados fake do jogador
+  const [mockCampaigns, setMockCampaigns] = useState<CampaignMock[]>([
     {
       id: 1,
       title: 'A Relíquia do Goblin de Prata',
       type: 'Curta',
-      style: 'dark',
+      style: 'Dark Fantasy',
       universe: 'Mundo Medieval / ArGobliania',
       playersCount: 5,
-      bgImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop',
+      bgImage: 'https://images.unsplash.com/photo-1778994549970-d9a5470cf5d1?q=80&w=1446&auto=format&fit=crop',
       startDate: '2026-02-15',
       status: 'Em andamento'
     },
@@ -49,11 +54,11 @@ export default function PlayerDashboard() {
       style: 'medieval',
       universe: 'Mundo Medieval / ArGobliania',
       playersCount: 6,
-      bgImage: 'https://images.unsplash.com/photo-1619266465172-02a857c3556d?q=80&w=1331&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+      bgImage: 'https://images.unsplash.com/photo-1619266465172-02a857c3556d?q=80&w=1331&auto=format&fit=crop',
       startDate: '2025-10-05',
       status: 'Finalizada'
     }
-  ];
+  ]);
 
   const formatDateDisplay = (dateString: string): string => {
     const [year, month, day] = dateString.split('-');
@@ -64,12 +69,38 @@ export default function PlayerDashboard() {
     return status === 'Em andamento' ? 'status-active' : 'status-finished';
   };
 
+  // Manipulador para o envio do formulário de entrada
+  const handleJoinExpedition = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Aqui entraria a integração real com a API. 
+    // Para fins de demonstração visual, simulamos a entrada em uma mesa aleatória:
+    const newSimulatedCampaign: CampaignMock = {
+      id: Date.now(),
+      title: 'Nova Expedição Vinculada ⚔️',
+      type: 'Curta',
+      style: 'Desconhecido',
+      universe: 'Carregando Universo...',
+      playersCount: 1,
+      bgImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop',
+      startDate: new Date().toISOString().split('T')[0],
+      status: 'Em andamento'
+    };
+
+    setMockCampaigns([...mockCampaigns, newSimulatedCampaign]);
+    
+    // Reseta o formulário e fecha o modal
+    setInviteCode('');
+    setCharacterName('');
+    setIsModalOpen(false);
+  };
+
   // Regra de Filtro e Ordenação Dinâmica
   const filteredCampaigns = mockCampaigns
     .filter((campaign) => {
       const matchesSearch = campaign.title.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = filterType === 'todos' || campaign.type === filterType;
-      const matchesStyle = filterStyle === 'todos' || campaign.style === filterStyle;
+      const matchesStyle = filterStyle === 'todos' || campaign.style.toLowerCase() === filterStyle.toLowerCase();
       const matchesStatus = filterStatus === 'todos' || campaign.status === filterStatus;
       const matchesDate = !sortDateThreshold || campaign.startDate >= sortDateThreshold;
 
@@ -79,20 +110,24 @@ export default function PlayerDashboard() {
 
   return (
     <div className="dashboard-layout-container">
-      {/* Nome mockado do usuário mantendo o padrão */}
       <DashboardHeader username="Goblin_Fatiado" />
 
       <main className="dashboard-main-content">
         
-        {/* Topo com Título Customizado e Botão de Troca */}
+        {/* Topo com Título Customizado e Botões de Ação */}
         <div className="dashboard-top-headline-area">
-          <div className="headline-spacer"></div>
+          <button 
+            className="create-expedition-button-highlight jogador-join-btn" 
+            onClick={() => setIsModalOpen(true)}
+          >
+            <KeyRound size={18} />
+            <span>Inserir Código</span>
+          </button>
           
           <h2 className="dashboard-main-title">
             Escolha a sua expedição para continuar jogando
           </h2>
           
-          {/* Botão Chamativo para Alternar de volta para a visão de Mestre */}
           <button 
             className="switch-dashboard-button-highlight mestre-theme-btn"
             onClick={() => navigate('/dashboard/mestre')}
@@ -130,11 +165,10 @@ export default function PlayerDashboard() {
                 <option value="todos">Todos os Estilos</option>
                 <option value="medieval">Medieval</option>
                 <option value="futurista">Futurista</option>
-                <option value="dark">Dark Fantasy</option>
+                <option value="dark fantasy">Dark Fantasy</option>
               </select>
             </div>
 
-            {/* Filtro de Status Exclusivo do Jogador (Sem a opção "Em construção") */}
             <div className="filter-select-wrapper">
               <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
                 <option value="todos">Todos os Status</option>
@@ -181,6 +215,9 @@ export default function PlayerDashboard() {
 
               <div className="card-overlay-hover-details">
                 <div className="hover-details-inner">
+                  {/* Título renderizado no Hover sem ações ou botões de edição */}
+                  <h3 className="campaign-card-title-hover-duplicate">{campaign.title}</h3>
+
                   <p className="detail-meta-item">
                     <strong>Universo:</strong> {campaign.universe}
                   </p>
@@ -207,6 +244,65 @@ export default function PlayerDashboard() {
           )}
         </section>
       </main>
+
+      {/* ================= MODAL DE ENTRADA EM NOVA EXPEDIÇÃO ================= */}
+      {isModalOpen && (
+        <div className="modal-overlay-backdrop">
+          <div className="modal-container-box">
+            <div className="modal-header-row">
+              <h3>⚔️ Entrar em Nova Expedição</h3>
+              <button className="modal-close-icon-btn" onClick={() => setIsModalOpen(false)}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleJoinExpedition} className="modal-form-body">
+              <p className="modal-description-text">
+                Insira abaixo as credenciais fornecidas pelo seu Mestre para se vincular à mesa de RPG.
+              </p>
+
+              <div className="form-input-group">
+                <label htmlFor="inviteCode">Código de Convite</label>
+                <div className="input-with-prepend-icon">
+                  <KeyRound size={16} className="prepend-form-icon" />
+                  <input 
+                    id="inviteCode"
+                    type="text" 
+                    required 
+                    placeholder="Ex: GOB-8832-XPL"
+                    value={inviteCode} 
+                    onChange={(e) => setInviteCode(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="form-input-group">
+                <label htmlFor="characterName">Nome do seu Personagem</label>
+                <div className="input-with-prepend-icon">
+                  <User size={16} className="prepend-form-icon" />
+                  <input 
+                    id="characterName"
+                    type="text" 
+                    required 
+                    placeholder="Ex: Grumor, o Destruidor"
+                    value={characterName} 
+                    onChange={(e) => setCharacterName(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="modal-actions-footer">
+                <button type="button" className="btn-cancel-modal" onClick={() => setIsModalOpen(false)}>
+                  Cancelar
+                </button>
+                <button type="submit" className="btn-submit-modal jogador-submit-btn">
+                  Ingressar na Mesa
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

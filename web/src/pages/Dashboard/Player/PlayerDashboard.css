@@ -11,5 +11,60 @@
   background-color: var(--action-bg);
   color: var(--action-text);
 }
+/* src/pages/Dashboard/PlayerDashboard.css */
 
+/* Título Duplicado dentro da Camada de Hover para manter a visibilidade contínua */
+.campaign-card-title-hover-duplicate {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+/* Customização do botão de Inserir Código */
+.create-expedition-button-highlight.jogador-join-btn {
+  background-color: #2e3d30; /* Tom verde musgo sutil para diferenciar do mestre */
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.create-expedition-button-highlight.jogador-join-btn:hover {
+  background-color: #3d5240;
+}
+
+/* Wrapper para inputs com ícones internos no modal */
+.input-with-prepend-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.prepend-form-icon {
+  position: absolute;
+  left: 12px;
+  color: #a1a1aa;
+  pointer-events: none;
+}
+
+.input-with-prepend-icon input {
+  padding-left: 2.5rem !important; /* Abre espaço para o ícone não colidir com o texto */
+  width: 100%;
+}
+
+/* Descrição interna do modal */
+.modal-description-text {
+  font-size: 0.9rem;
+  color: #a1a1aa;
+  margin-bottom: 1.25rem;
+  line-height: 1.4;
+}
+
+/* Botão de envio customizado com a paleta do jogador */
+.btn-submit-modal.jogador-submit-btn {
+  background-color: #3d5240;
+}
+
+.btn-submit-modal.jogador-submit-btn:hover {
+  background-color: #4b6650;
+}
 /* Modificações específicas para a listagem do jogador podem ser adicionadas abaixo */

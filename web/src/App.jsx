@@ -10,6 +10,8 @@ import Register from './pages/Auth/Register';
 import MasterDashboard from './pages/Dashboard/Master/MasterDashboard';
 import PlayerDashboard from './pages/Dashboard/Player/PlayerDashboard';
 
+import CampaignMasterDashboard from './pages/Dashboard/Master/Campaign/CampaignMasterDashboard';
+
 function App() {
 
   return (
@@ -23,6 +25,8 @@ function App() {
 
       <Route path="/dashboard/mestre" element={<MasterDashboard />} />
       <Route path="/dashboard/jogador" element={<PlayerDashboard />} />
+
+      <Route path="/dashboard/mestre/:id" element={<CampaignMasterDashboard />} />
     </Routes>
   )
 }
