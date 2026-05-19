@@ -5,8 +5,7 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background-color: #f9f9fb; 
-  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--bg-principal); /* Dinâmico */
   padding: 2rem;
   box-sizing: border-box;
 }
@@ -19,28 +18,29 @@
 .not-found-icon {
   font-size: 3.5rem;
   margin-bottom: 1rem;
-  filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.05));
+  /* Sombra sutil que se adapta bem em fundos claros ou escuros */
+  filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.15));
 }
 
 .not-found-title {
   font-size: 2.5rem;
   font-weight: 700;
-  color: #1e293b; /* Cinza Grafite Escuro */
+  color: var(--texto-principal); /* Dinâmico */
   margin: 0 0 0.5rem 0;
 }
 
 .not-found-message {
   font-size: 1rem;
-  color: #64748b; /* Cinza/Prata Escovado */
+  color: var(--texto-secundario); /* Dinâmico */
   line-height: 1.6;
   margin-bottom: 2rem;
 }
 
-/* Botão Prata Minimalista */
+/* Botão Prata Adaptável */
 .silver-action-button {
-  background-color: #e2e8f0; /* Prata Claro */
-  color: #1e293b;
-  border: 1px solid #cbd5e1;
+  background-color: var(--action-bg); /* Dinâmico */
+  color: var(--action-text);          /* Dinâmico */
+  border: 1px solid var(--border-prata);
   padding: 0.75rem 1.5rem;
   font-size: 0.95rem;
   font-weight: 500;
@@ -51,8 +51,8 @@
 }
 
 .silver-action-button:hover {
-  background-color: #cbd5e1; /* Prata um pouco mais escuro no hover */
-  border-color: #94a3b8;
+  background-color: var(--border-prata);
+  border-color: var(--border-hover);
   transform: translateY(-1px);
 }
 

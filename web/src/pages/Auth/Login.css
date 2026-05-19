@@ -1,0 +1,201 @@
+/* src/pages/Auth/Login.css */
+
+.login-page-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: var(--bg-principal);
+  padding: 1.5rem;
+  box-sizing: border-box;
+  position: relative;
+}
+
+/* Barra do Topo para o Switch */
+.login-top-bar {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+}
+
+/* Card Centralizado de Autenticação */
+.login-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-prata);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 400px;
+  padding: 2.5rem;
+  box-sizing: border-box;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+/* Branding do Sistema */
+.login-header-brand {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.brand-icon {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.brand-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+
+.brand-sub {
+  font-weight: 300;
+  color: var(--texto-secundario);
+}
+
+.brand-tagline {
+  font-size: 0.85rem;
+  color: var(--texto-secundario);
+  margin: 0.25rem 0 0 0;
+}
+
+/* Estrutura do Formulário */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: left;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--texto-principal);
+}
+
+.form-group input {
+  background-color: var(--bg-principal);
+  border: 1px solid var(--border-prata);
+  color: var(--texto-principal);
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  border-radius: 6px;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--border-hover);
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
+}
+
+/* Botão de Login (Destaque Prateado Principal) */
+.main-login-button {
+  background-color: var(--action-bg);
+  color: var(--action-text);
+  border: 1px solid var(--border-prata);
+  padding: 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.main-login-button:hover {
+  background-color: var(--border-prata);
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
+.main-login-button:active {
+  transform: translateY(0);
+}
+
+/* Linha Divisória */
+.auth-divider {
+  height: 1px;
+  background-color: var(--border-prata);
+  margin: 1.5rem 0;
+}
+
+/* Ações Secundárias (Botões Menos Destacados) */
+.secondary-auth-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.minimal-auth-button {
+  background: none;
+  border: none;
+  color: var(--texto-secundario);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  transition: color 0.2s ease, text-decoration 0.2s ease;
+}
+
+.minimal-auth-button:hover {
+  color: var(--texto-principal);
+  text-decoration: underline;
+}
+
+.minimal-auth-button.registration {
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+/* Container do campo com o olho alinhado */
+.password-input-container {
+  position: relative;
+  display: flex;
+  width: 100%;
+}
+
+/* Garante que o texto longo não fique embaixo do olho */
+.password-input-container input {
+  width: 100%;
+  padding-right: 2.75rem; /* Espaço para o botão do olho */
+}
+
+/* Estilização do Botão do Olho */
+.password-toggle-button {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--texto-secundario);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 4px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.password-toggle-button:hover {
+  color: var(--texto-principal);
+  background-color: rgba(148, 163, 184, 0.1);
+}
+
+.password-toggle-button:focus {
+  outline: none;
+  color: var(--texto-principal);
+}

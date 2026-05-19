@@ -13,7 +13,7 @@ export default function NotFound() {
         
         <h1 className="not-found-title">Erro 404</h1>
         <p className="not-found-message">
-          Esta rota não existe ainda; Tente outra hora
+          Esta rota não existe ainda. Tente outra hora
         </p>
 
         {/* Botão Centralizado com Estética Prateada Minimalista */}
@@ -21,7 +21,7 @@ export default function NotFound() {
           className="silver-action-button"
           onClick={() => navigate('/')}
         >
-          Voltar para a Taverna Inicial
+          Voltar para o Menu Principal
         </button>
       </div>
     </div>

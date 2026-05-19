@@ -1,0 +1,189 @@
+.landing-header {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-prata);
+  box-sizing: border-box;
+  backdrop-filter: blur(8px);
+}
+
+.header-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Estilização do Logo */
+.header-logo a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.logo-icon {
+  font-size: 1.5rem;
+}
+
+.logo-text {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+  letter-spacing: -0.5px;
+}
+
+.logo-sub {
+  font-weight: 300;
+  color: var(--texto-secundario);
+}
+
+/* Links de Navegação */
+.nav-list {
+  display: flex;
+  list-style: none;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-link {
+  text-decoration: none;
+  color: var(--texto-secundario);
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: color 0.2s ease;
+  position: relative;
+  padding: 0.25rem 0;
+}
+
+.nav-link:hover {
+  color: var(--texto-principal);
+}
+
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--texto-principal);
+  border-radius: 2px;
+}
+
+/* Área de Ações */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.silver-nav-button {
+  background-color: var(--action-bg);
+  color: var(--action-text);
+  border: 1px solid var(--border-prata);
+  padding: 0.5rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.silver-nav-button:hover {
+  background-color: var(--border-prata);
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
+/* Elementos auxiliares de controle de exibição */
+.mobile-menu-toggle,
+.mobile-only-action {
+  display: none;
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE (MOBILE & TABLET - Abaixo de 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .header-container {
+    padding: 1rem; /* Reduz espaçamento nas laterais do celular */
+  }
+
+  .desktop-only {
+    display: none; /* Esconde o botão grande original */
+  }
+
+  .mobile-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--texto-principal);
+    cursor: pointer;
+    padding: 0.25rem;
+  }
+
+  /* Transforma a Nav em uma cortina suspensa */
+  .header-nav {
+    position: absolute;
+    top: 100%; /* Fixa logo abaixo do contêiner do header */
+    left: 0;
+    width: 100%;
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border-prata);
+    padding: 1.5rem;
+    box-sizing: border-box;
+    display: block;
+    
+    /* Estado inicial: Escondido e deslocado para cima de forma sutil */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+  }
+
+  /* Quando o menu está aberto */
+  .header-nav.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  /* Alinha a lista na vertical dentro do menu mobile */
+  .nav-list {
+    flex-direction: column;
+    gap: 1.5rem;
+    text-align: left;
+  }
+
+  .nav-link {
+    display: block;
+    font-size: 1.1rem; /* Um pouco maior para facilitar o toque com o dedo */
+    padding: 0.5rem 0;
+  }
+
+  .nav-link.active::after {
+    left: 0;
+    width: 24px; /* Linha menor indicadora na lateral ou abaixo */
+  }
+
+  /* Exibe a ação de acesso dentro do menu */
+  .mobile-only-action {
+    display: block;
+    margin-top: 0.5rem;
+  }
+
+  .full-width {
+    width: 100%;
+    padding: 0.75rem;
+    text-align: center;
+  }
+}

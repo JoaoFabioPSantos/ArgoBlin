@@ -1,0 +1,356 @@
+/* src/pages/Dashboard/MasterDashboard.css */
+
+.dashboard-layout-container {
+  min-height: 100vh;
+  background-color: var(--bg-principal);
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-main-content {
+  flex: 1;
+  max-width: 100%; /* Permite expansão horizontal máxima */
+  width: 100%;
+  margin: 0 auto;
+  padding: 2.5rem 2rem;
+  box-sizing: border-box;
+}
+
+/* Área de Título e Botão Chamativo */
+.dashboard-top-headline-area {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+}
+
+.headline-spacer {
+  width: 160px; /* Garante que o título fique centralizado em desktops */
+}
+
+.dashboard-main-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+  letter-spacing: -0.5px;
+  margin: 0;
+  text-align: center;
+  flex: 1;
+}
+
+/* Botão Chamativo para Alternar para Dashboard do Jogador */
+.switch-dashboard-button-highlight {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background-color: var(--action-bg);
+  color: var(--action-text);
+  border: 1px solid var(--border-prata);
+  padding: 0.65rem 1.2rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease;
+}
+
+.switch-dashboard-button-highlight:hover {
+  background-color: var(--border-prata);
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
+/* Barra de Filtros e Ferramentas */
+.filters-toolbar-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2.5rem;
+  background-color: var(--bg-card);
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-prata);
+}
+
+.search-input-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 260px;
+}
+
+.search-icon-inside {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--texto-secundario);
+}
+
+.search-input-wrapper input {
+  width: 100%;
+  background-color: var(--bg-principal);
+  border: 1px solid var(--border-prata);
+  color: var(--texto-principal);
+  padding: 0.65rem 1rem 0.65rem 2.5rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  box-sizing: border-box;
+}
+
+.select-filters-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.filter-select-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.filter-select-wrapper select {
+  background-color: var(--bg-principal);
+  border: 1px solid var(--border-prata);
+  color: var(--texto-principal);
+  padding: 0.65rem 1.5rem 0.65rem 1.85rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  appearance: none;
+}
+
+.select-icon {
+  position: absolute;
+  left: 0.65rem;
+  color: var(--texto-secundario);
+  pointer-events: none;
+}
+
+/* Seletor Dinâmico de Data de Início */
+.date-picker-filter-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--bg-principal);
+  border: 1px solid var(--border-prata);
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+}
+
+.date-filter-icon {
+  color: var(--texto-secundario);
+}
+
+.date-picker-label {
+  font-size: 0.8rem;
+  color: var(--texto-secundario);
+  font-weight: 500;
+}
+
+.inline-date-input {
+  background: none;
+  border: none;
+  color: var(--texto-principal);
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.inline-date-input:focus {
+  outline: none;
+}
+
+.clear-date-button {
+  background: none;
+  border: none;
+  color: var(--texto-secundario);
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0.1rem;
+}
+
+.clear-date-button:hover {
+  color: #ef4444;
+}
+
+/* Novo Grid Fluido: Preenchimento horizontal máximo com auto-fill */
+.campaign-cards-grid-fluid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 2rem;
+  width: 100%;
+}
+
+/* Configurações Avançadas do Card de Campanha */
+.campaign-adventure-card {
+  position: relative;
+  height: 250px;
+  border-radius: 12px;
+  border: 1px solid var(--border-prata);
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* Distribui itens entre o topo e o fundo */
+  padding: 1.5rem;
+  box-sizing: border-box;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.3s ease;
+}
+
+.campaign-adventure-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-hover);
+}
+
+/* Alinhamento das Linhas do Card */
+.card-top-badges-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  z-index: 2;
+}
+
+.card-visible-default-content {
+  z-index: 2;
+}
+
+/* Estilização Individual das Badges */
+.campaign-badge-duration {
+  background-color: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.campaign-badge-status {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+}
+
+/* Variações cromáticas de status em conformidade com o tema */
+.status-building {
+  background-color: #b45309; /* Tom ocre/âmbar sutil */
+}
+
+.status-active {
+  background-color: #15803d; /* Verde floresta heráldico */
+}
+
+.status-finished {
+  background-color: #475569; /* Cinza ardósia opaco */
+}
+
+.campaign-card-title {
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0 0 0.3rem 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.campaign-card-date-label {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* Camada Deslizante de Informações Extras */
+.card-overlay-hover-details {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.92);
+  display: flex;
+  align-items: center;
+  padding: 2rem;
+  box-sizing: border-box;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.3s ease;
+  z-index: 3;
+}
+
+.campaign-adventure-card:hover .card-overlay-hover-details {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hover-details-inner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.detail-meta-item {
+  color: #f1f5f9;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.detail-meta-item strong {
+  color: #94a3b8;
+}
+
+.hover-footer-stats {
+  margin-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-top: 0.75rem;
+}
+
+.players-counter-tag {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 0.35rem 0.65rem;
+  border-radius: 4px;
+}
+
+.no-campaigns-found-feedback {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 4rem;
+  color: var(--texto-secundario);
+  font-size: 1rem;
+  border: 1px dashed var(--border-prata);
+  border-radius: 8px;
+}
+
+/* Adaptação Responsiva Mobile */
+@media (max-width: 768px) {
+  .dashboard-top-headline-area {
+    flex-direction: column;
+    text-align: center;
+  }
+  .headline-spacer {
+    display: none;
+  }
+  .switch-dashboard-button-highlight {
+    width: 100%;
+    justify-content: center;
+  }
+}

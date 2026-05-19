@@ -1,0 +1,15 @@
+/* src/pages/Dashboard/PlayerDashboard.css */
+@import '../Master/MasterDashboard.css';
+
+/* Botão do Painel do Mestre com uma sutil variação estética se desejado */
+.switch-dashboard-button-highlight.mestre-theme-btn {
+  border-color: var(--border-hover);
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.switch-dashboard-button-highlight.mestre-theme-btn:hover {
+  background-color: var(--action-bg);
+  color: var(--action-text);
+}
+
+/* Modificações específicas para a listagem do jogador podem ser adicionadas abaixo */
