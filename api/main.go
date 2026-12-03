@@ -1,13 +1,15 @@
 package main
 
 import (
-	"encoding/json"
 	"log"
 	"net/http"
 	"os"
 	"path/filepath"
 
 	"argoblin/api/internal/database"
+	"argoblin/api/internal/httpx"
+	"argoblin/api/internal/permissions"
+	"argoblin/api/internal/profile"
 )
 
 func getEnv(key, fallback string) string {
@@ -15,20 +17,6 @@ func getEnv(key, fallback string) string {
 		return v
 	}
 	return fallback
-}
-
-func withCORS(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-
-		if r.Method == http.MethodOptions {
-			w.WriteHeader(http.StatusNoContent)
-			return
-		}
-		next.ServeHTTP(w, r)
-	})
 }
 
 func main() {
@@ -47,25 +35,22 @@ func main() {
 	}
 	defer db.Close()
 
+	// Serviços e Handlers por domínio
+	permService := permissions.NewService(db)
+	permHandler := permissions.NewHandler(db, permService)
+	profileHandler := profile.NewHandler(db, permService)
+
+	// Registro isolado de rotas por módulo
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
-		var dbOK int
-		if err := db.QueryRow(`SELECT 1`).Scan(&dbOK); err != nil {
-			w.WriteHeader(http.StatusInternalServerError)
-			_ = json.NewEncoder(w).Encode(map[string]string{"status": "db_error"})
-			return
-		}
-
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"status":  "ok",
-			"db":      dbOK == 1,
-			"storage": storageDir,
-		})
+		httpx.WriteJSON(w, http.StatusOK, map[string]any{"status": "ok", "service": "argoblin-api"})
 	})
 
-	log.Printf("API rodando em http://%s", addr)
-	if err := http.ListenAndServe(addr, withCORS(mux)); err != nil {
+	profile.RegisterRoutes(mux, profileHandler)
+	permissions.RegisterRoutes(mux, permHandler)
+
+	log.Printf("ArGoblin API rodando em http://%s", addr)
+	if err := http.ListenAndServe(addr, httpx.WithCORS(mux)); err != nil {
 		log.Fatalf("erro no servidor http: %v", err)
 	}
 }

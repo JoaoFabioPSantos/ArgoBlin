@@ -1,28 +1,95 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { ProfileGate, type ActiveProfile } from './core/auth/ProfileGate'
+import { ModulesOverview } from './features/modules-preview/ModulesOverview'
+import { PermissionsAdminPage } from './features/permissions/PermissionsAdminPage'
 
-interface HealthResponse {
-  status: string
-  db: boolean
-}
+type RouteView = 'overview' | 'admin-permissions'
 
 export function App() {
-  const [health, setHealth] = useState<string>('conectando...')
+  return (
+    <ProfileGate>
+      {({ profile, refreshProfile, onSwitchProfile }) => (
+        <Shell
+          profile={profile}
+          refreshProfile={refreshProfile}
+          onSwitchProfile={onSwitchProfile}
+        />
+      )}
+    </ProfileGate>
+  )
+}
 
-  useEffect(() => {
-    const host = window.location.hostname || 'localhost'
-    fetch(`http://${host}:8080/api/health`)
-      .then((res) => res.json() as Promise<HealthResponse>)
-      .then((data) => {
-        setHealth(data.status === 'ok' && data.db ? 'conectado (API + SQLite)' : 'erro')
-      })
-      .catch(() => setHealth('desconectado'))
-  }, [])
+function Shell({
+  profile,
+  refreshProfile,
+  onSwitchProfile,
+}: {
+  profile: ActiveProfile
+  refreshProfile: () => Promise<void>
+  onSwitchProfile: () => void
+}) {
+  const [route, setRoute] = useState<RouteView>('overview')
+  const canAdmin = profile.permissions.includes('core.admin.roles')
 
   return (
-    <main style={{ padding: 24, fontFamily: 'sans-serif' }}>
-      <h1>ArGoblin — Esqueleto</h1>
-      <p>Status da comunicação: <strong>{health}</strong></p>
-    </main>
+    <div style={{ maxWidth: 1024, margin: '0 auto', padding: 16, fontFamily: 'sans-serif' }}>
+      <header
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 12,
+          paddingBottom: 12,
+          marginBottom: 20,
+          borderBottom: '1px solid #ddd',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <strong>ArGoblin</strong>
+          <nav style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              onClick={() => setRoute('overview')}
+              style={{
+                padding: '6px 12px',
+                fontWeight: route === 'overview' ? 'bold' : 'normal',
+                cursor: 'pointer',
+              }}
+            >
+              Início
+            </button>
+            <button
+              type="button"
+              onClick={() => setRoute('admin-permissions')}
+              style={{
+                padding: '6px 12px',
+                fontWeight: route === 'admin-permissions' ? 'bold' : 'normal',
+                cursor: 'pointer',
+              }}
+            >
+              Permissões e Cargos
+            </button>
+          </nav>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <span>
+            {profile.display_name} (<code>{profile.role_slug}</code>)
+          </span>
+          <button type="button" onClick={onSwitchProfile} style={{ padding: '6px 10px' }}>
+            Trocar perfil
+          </button>
+        </div>
+      </header>
+
+      <main>
+        {route === 'overview' && <ModulesOverview permissions={profile.permissions} />}
+        {route === 'admin-permissions' && (
+          <PermissionsAdminPage canAdmin={canAdmin} onRoleChanged={refreshProfile} />
+        )}
+      </main>
+    </div>
   )
 }
 
