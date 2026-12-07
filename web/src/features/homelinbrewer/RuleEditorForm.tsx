@@ -88,29 +88,19 @@ export function RuleEditorForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      style={{
-        border: '1px solid #ccc',
-        borderRadius: 6,
-        padding: 14,
-        background: '#fafafa',
-        display: 'grid',
-        gap: 12,
-      }}
-    >
+    <form onSubmit={handleSubmit} className="card-panel" style={{ display: 'grid', gap: 12 }}>
       <strong>Nova Regra Homebrew</strong>
 
       {templates.length > 0 && (
-        <label style={{ display: 'grid', gap: 4 }}>
+        <label className="form-field">
           Modelo de Regra (Template)
           <select
+            className="input-control"
             value={templateId}
             onChange={(e) => {
               setTemplateId(e.target.value)
               setExtraValues({})
             }}
-            style={{ padding: 8 }}
           >
             {templates.map((tpl) => (
               <option key={tpl.id} value={tpl.id}>
@@ -119,86 +109,84 @@ export function RuleEditorForm({
             ))}
           </select>
           {selectedTemplate?.description && (
-            <span style={{ fontSize: 12, color: '#555' }}>{selectedTemplate.description}</span>
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+              {selectedTemplate.description}
+            </span>
           )}
         </label>
       )}
 
-      <label style={{ display: 'grid', gap: 4 }}>
+      <label className="form-field">
         Título da Regra
         <input
           type="text"
+          className="input-control"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Ex.: Golpe Preciso com Arma Leve"
           required
-          style={{ padding: 8 }}
         />
       </label>
 
-      <label style={{ display: 'grid', gap: 4 }}>
+      <label className="form-field">
         1. Gatilho (Quando acontece)
         <textarea
           rows={2}
+          className="input-control"
           value={triggerText}
           onChange={(e) => setTriggerText(e.target.value)}
           placeholder="Ex.: Ao realizar um ataque corpo a corpo sem estar em desvantagem..."
           required
-          style={{ padding: 8 }}
         />
       </label>
 
-      <label style={{ display: 'grid', gap: 4 }}>
+      <label className="form-field">
         2. Variáveis e Modificadores (Quem tenta)
         <textarea
           rows={2}
+          className="input-control"
           value={variablesText}
           onChange={(e) => setVariablesText(e.target.value)}
-          placeholder="Ex.: Modificador de Destreza ou Força, bônus de proficiência e penalidade por ferimento..."
+          placeholder="Ex.: Modificador de Destreza ou Força, bônus de proficiência..."
           required
-          style={{ padding: 8 }}
         />
       </label>
 
-      <label style={{ display: 'grid', gap: 4 }}>
+      <label className="form-field">
         3. Método de Resolução (Como decidir)
         <textarea
           rows={2}
+          className="input-control"
           value={resolutionText}
           onChange={(e) => setResolutionText(e.target.value)}
           placeholder="Ex.: Role 1d20 + modificador e compare contra a Defesa ou CD do alvo..."
           required
-          style={{ padding: 8 }}
         />
       </label>
 
-      <label style={{ display: 'grid', gap: 4 }}>
+      <label className="form-field">
         4. Consequência (O que muda)
         <textarea
           rows={2}
+          className="input-control"
           value={consequenceText}
           onChange={(e) => setConsequenceText(e.target.value)}
-          placeholder="Ex.: Sucesso causa dano normal + efeito extra; falha expõe o atacante ou gasta recurso..."
+          placeholder="Ex.: Sucesso causa dano normal + efeito extra; falha expõe o atacante..."
           required
-          style={{ padding: 8 }}
         />
       </label>
 
       {templateFields.length > 0 && (
-        <div
-          style={{
-            borderTop: '1px dashed #ccc',
-            paddingTop: 10,
-            display: 'grid',
-            gap: 10,
-          }}
-        >
-          <strong style={{ fontSize: 13 }}>Campos do Modelo: {selectedTemplate?.name}</strong>
+        <div className="sub-panel" style={{ display: 'grid', gap: 10 }}>
+          <strong style={{ fontSize: '0.86rem', color: 'var(--gold)' }}>
+            Campos do Modelo: {selectedTemplate?.name}
+          </strong>
           {templateFields.map((field) => (
-            <label key={field.key} style={{ display: 'grid', gap: 4 }}>
+            <label key={field.key} className="form-field">
               {field.label}
               <input
                 type="text"
+                className="input-control"
                 value={extraValues[field.key] ?? ''}
                 onChange={(e) =>
                   setExtraValues((prev) => ({
@@ -206,20 +194,19 @@ export function RuleEditorForm({
                     [field.key]: e.target.value,
                   }))
                 }
-                style={{ padding: 8 }}
               />
             </label>
           ))}
         </div>
       )}
 
-      {error && <p style={{ color: 'crimson', margin: 0 }}>{error}</p>}
+      {error && <p className="error-text">{error}</p>}
 
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button type="submit" disabled={submitting} style={{ padding: '8px 14px' }}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button type="submit" disabled={submitting} className="btn-primary">
           {submitting ? 'Salvando...' : 'Salvar regra'}
         </button>
-        <button type="button" onClick={onCancel} style={{ padding: '8px 14px' }}>
+        <button type="button" onClick={onCancel} className="btn-secondary">
           Cancelar
         </button>
       </div>

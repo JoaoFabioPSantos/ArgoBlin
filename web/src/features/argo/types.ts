@@ -42,6 +42,7 @@ export interface Shop {
   id: string
   expedition_id: string
   name: string
+  npc_name?: string
   description: string
   is_open: boolean
   created_at: string

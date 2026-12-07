@@ -72,31 +72,25 @@ export function EntryViewerPanel({
   }
 
   return (
-    <div
-      style={{
-        border: '1px solid #bbb',
-        borderRadius: 8,
-        padding: 16,
-        background: '#fff',
-        display: 'grid',
-        gap: 14,
-      }}
-    >
+    <div className="card-panel" style={{ display: 'grid', gap: 14 }}>
       <div
         style={{
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'space-between',
           alignItems: 'center',
-          gap: 8,
-          borderBottom: '1px solid #eee',
-          paddingBottom: 10,
+          gap: 10,
+          borderBottom: '1px solid var(--border-subtle)',
+          paddingBottom: 12,
         }}
       >
         <div>
           <h3 style={{ margin: 0 }}>{entry.title}</h3>
-          <div style={{ fontSize: 13, color: '#555', marginTop: 4 }}>
-            Tipo: <code>{entry.entry_type}</code> · Status: <code>{entry.status}</code>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
+            <code>{entry.entry_type}</code>
+            <span className={entry.status === 'approved' ? 'hb-pill-approved' : 'hb-pill-pending'}>
+              {entry.status === 'approved' ? 'Aprovado' : 'Pendente'}
+            </span>
           </div>
         </div>
 
@@ -106,7 +100,7 @@ export function EntryViewerPanel({
               type="button"
               disabled={busy}
               onClick={() => void handleToggleStatus()}
-              style={{ padding: '6px 12px', cursor: 'pointer' }}
+              className="btn-primary"
             >
               {entry.status === 'approved' ? 'Marcar pendente' : 'Aprovar'}
             </button>
@@ -116,41 +110,41 @@ export function EntryViewerPanel({
               type="button"
               disabled={busy}
               onClick={() => void handleDelete()}
-              style={{ padding: '6px 12px', color: 'crimson', cursor: 'pointer' }}
+              className="btn-danger"
             >
               Excluir
             </button>
           )}
-          <button type="button" onClick={onClose} style={{ padding: '6px 12px', cursor: 'pointer' }}>
+          <button type="button" onClick={onClose} className="btn-secondary">
             Fechar
           </button>
         </div>
       </div>
 
-      {error && <p style={{ color: 'crimson', margin: 0 }}>{error}</p>}
+      {error && <p className="error-text">{error}</p>}
 
       {entry.entry_type === 'rule' && (
         <div style={{ display: 'grid', gap: 10 }}>
-          <div>
-            <strong>Gatilho (Quando acontece):</strong>
-            <p style={{ margin: '4px 0 0', whiteSpace: 'pre-wrap' }}>{entry.trigger_text}</p>
+          <div className="sub-panel">
+            <strong style={{ color: 'var(--accent)' }}>Gatilho (Quando acontece):</strong>
+            <p style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{entry.trigger_text}</p>
           </div>
-          <div>
-            <strong>Variáveis e Modificadores (Quem tenta):</strong>
-            <p style={{ margin: '4px 0 0', whiteSpace: 'pre-wrap' }}>{entry.variables_text}</p>
+          <div className="sub-panel">
+            <strong style={{ color: 'var(--gold)' }}>Variáveis e Modificadores (Quem tenta):</strong>
+            <p style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{entry.variables_text}</p>
           </div>
-          <div>
-            <strong>Método de Resolução (Como decidir):</strong>
-            <p style={{ margin: '4px 0 0', whiteSpace: 'pre-wrap' }}>{entry.resolution_text}</p>
+          <div className="sub-panel">
+            <strong style={{ color: 'var(--text-heading)' }}>Método de Resolução (Como decidir):</strong>
+            <p style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{entry.resolution_text}</p>
           </div>
-          <div>
-            <strong>Consequência (O que muda):</strong>
-            <p style={{ margin: '4px 0 0', whiteSpace: 'pre-wrap' }}>{entry.consequence_text}</p>
+          <div className="sub-panel">
+            <strong style={{ color: 'var(--accent)' }}>Consequência (O que muda):</strong>
+            <p style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{entry.consequence_text}</p>
           </div>
 
           {extraEntries.length > 0 && (
-            <div style={{ borderTop: '1px solid #eee', paddingTop: 10, display: 'grid', gap: 6 }}>
-              <strong>Campos adicionais do modelo:</strong>
+            <div className="sub-panel" style={{ display: 'grid', gap: 6 }}>
+              <strong style={{ color: 'var(--gold)' }}>Campos adicionais do modelo:</strong>
               {extraEntries.map(([k, v]) => (
                 <div key={k}>
                   <code>{k}</code>: {v}
@@ -166,33 +160,36 @@ export function EntryViewerPanel({
           <img
             src={rawFileUrl}
             alt={entry.title}
-            style={{ maxWidth: '100%', maxHeight: 540, objectFit: 'contain', borderRadius: 6 }}
+            style={{
+              maxWidth: '100%',
+              maxHeight: 540,
+              objectFit: 'contain',
+              borderRadius: 'var(--radius-md)',
+              background: 'var(--bg-input)',
+              border: '1px solid var(--border-subtle)',
+            }}
           />
-          <div style={{ fontSize: 12, color: '#666' }}>
-            Arquivo: {entry.original_filename} ({Math.round(entry.file_size / 1024)} KB)
+          <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+            Arquivo: {entry.original_filename} ({Math.max(1, Math.round(entry.file_size / 1024))} KB)
           </div>
         </div>
       )}
 
       {entry.entry_type === 'pdf' && (
         <div style={{ display: 'grid', gap: 10 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
             <a
               href={rawFileUrl}
               target="_blank"
               rel="noreferrer"
-              style={{
-                display: 'inline-block',
-                padding: '8px 12px',
-                border: '1px solid #999',
-                borderRadius: 6,
-                textDecoration: 'none',
-                color: '#111',
-              }}
+              className="btn-secondary"
+              style={{ textDecoration: 'none' }}
             >
               Abrir PDF em nova aba / tela cheia
             </a>
-            <span style={{ fontSize: 12, color: '#666' }}>{entry.original_filename}</span>
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+              {entry.original_filename}
+            </span>
           </div>
 
           <iframe
@@ -202,8 +199,9 @@ export function EntryViewerPanel({
               width: '100%',
               height: '70vh',
               minHeight: 420,
-              border: '1px solid #ccc',
-              borderRadius: 6,
+              border: '1px solid var(--border-subtle)',
+              borderRadius: 'var(--radius-md)',
+              background: 'var(--bg-input)',
             }}
           />
         </div>

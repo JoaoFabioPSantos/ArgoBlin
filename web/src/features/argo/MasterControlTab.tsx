@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { apiRequest } from '../../core/api/client'
 import type { ArgoItem, Character, Currency } from './types'
 
+export type MasterSectionMode = 'economy' | 'inventories'
+
 interface MasterControlTabProps {
+  mode: MasterSectionMode
   expeditionId: string
   characters: Character[]
   currencies: Currency[]
@@ -11,6 +14,7 @@ interface MasterControlTabProps {
 }
 
 export function MasterControlTab({
+  mode,
   expeditionId,
   characters,
   currencies,
@@ -18,10 +22,6 @@ export function MasterControlTab({
   onRefresh,
 }: MasterControlTabProps) {
   const [error, setError] = useState<string | null>(null)
-
-  // Nova expedição
-  const [expName, setExpName] = useState('')
-  const [expDesc, setExpDesc] = useState('')
 
   // Criar moeda com teto máximo
   const [curCode, setCurCode] = useState('')
@@ -52,22 +52,6 @@ export function MasterControlTab({
   const effectiveGrantChar = grantCharId || characters[0]?.id || ''
   const effectiveItemId = selectedItemId || playerItems[0]?.id || ''
   const effectiveTransferChar = transferTargetCharId || characters[0]?.id || ''
-
-  async function handleCreateExpedition(e: React.FormEvent) {
-    e.preventDefault()
-    setError(null)
-    try {
-      await apiRequest('/api/argo/expeditions', {
-        method: 'POST',
-        body: JSON.stringify({ name: expName, description: expDesc }),
-      })
-      setExpName('')
-      setExpDesc('')
-      await onRefresh()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao criar expedição')
-    }
-  }
 
   async function handleCreateCurrency(e: React.FormEvent) {
     e.preventDefault()
@@ -171,189 +155,200 @@ export function MasterControlTab({
     }
   }
 
-  return (
-    <div style={{ display: 'grid', gap: 20 }}>
-      {error && <p style={{ color: 'crimson', margin: 0 }}>{error}</p>}
+  if (mode === 'economy') {
+    return (
+      <div style={{ display: 'grid', gap: 18 }}>
+        {error && <p className="error-text">{error}</p>}
 
-      {/* Controle Monetário Geral */}
-      <section style={{ display: 'grid', gap: 12 }}>
-        <h3 style={{ margin: 0 }}>Controle Monetário Geral da Expedição</h3>
+        <section className="card-panel" style={{ display: 'grid', gap: 12 }}>
+          <h3 style={{ margin: 0 }}>Painel de Controle Monetário da Expedição</h3>
 
-        {currencies.length > 0 && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-            {currencies.map((cu) => (
-              <div
-                key={cu.id}
-                style={{
-                  border: '1px solid #ccc',
-                  borderRadius: 8,
-                  padding: 10,
-                  background: '#fff',
-                  minWidth: 200,
-                }}
-              >
-                <div>
-                  <strong>{cu.symbol} {cu.code}</strong> — {cu.name}
+          {currencies.length > 0 && (
+            <div className="argo-expedition-grid">
+              {currencies.map((cu) => (
+                <div key={cu.id} className="sub-panel" style={{ display: 'grid', gap: 4 }}>
+                  <div>
+                    <strong className="gold-value">
+                      {cu.symbol} {cu.code}
+                    </strong>{' '}
+                    — {cu.name}
+                  </div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    Teto: <strong>{cu.total_supply}</strong> · Distribuído: <strong>{cu.distributed}</strong> · Livre: <strong style={{ color: 'var(--accent)' }}>{cu.remaining_supply}</strong>
+                  </div>
                 </div>
-                <div style={{ fontSize: 13, marginTop: 4 }}>
-                  Teto: <strong>{cu.total_supply}</strong> · Distribuído: <strong>{cu.distributed}</strong> · Livre: <strong>{cu.remaining_supply}</strong>
-                </div>
+              ))}
+            </div>
+          )}
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: 14 }}>
+            <form onSubmit={handleCreateCurrency} className="sub-panel" style={{ display: 'grid', gap: 10 }}>
+              <strong>Criar Moeda e Quantidade Máxima</strong>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <label className="form-field">
+                  Código (ex.: PO)
+                  <input
+                    type="text"
+                    className="input-control"
+                    value={curCode}
+                    onChange={(e) => setCurCode(e.target.value)}
+                    required
+                  />
+                </label>
+                <label className="form-field">
+                  Símbolo
+                  <input
+                    type="text"
+                    className="input-control"
+                    value={curSymbol}
+                    onChange={(e) => setCurSymbol(e.target.value)}
+                  />
+                </label>
               </div>
-            ))}
+              <label className="form-field">
+                Nome da moeda
+                <input
+                  type="text"
+                  className="input-control"
+                  value={curName}
+                  onChange={(e) => setCurName(e.target.value)}
+                  placeholder="Ex.: Peças de Ouro"
+                  required
+                />
+              </label>
+              <label className="form-field">
+                Quantia máxima total
+                <input
+                  type="number"
+                  className="input-control"
+                  min={0}
+                  value={curSupply}
+                  onChange={(e) => setCurSupply(Number(e.target.value))}
+                />
+              </label>
+              <button type="submit" className="btn-primary">
+                Criar moeda
+              </button>
+            </form>
+
+            <form onSubmit={handleDistributeCurrency} className="sub-panel" style={{ display: 'grid', gap: 10 }}>
+              <strong>Atribuir / Ajustar Valor por Personagem</strong>
+              <label className="form-field">
+                Moeda
+                <select
+                  className="input-control"
+                  value={effectiveDistCurrency}
+                  onChange={(e) => setDistCurrencyId(e.target.value)}
+                >
+                  {currencies.map((cu) => (
+                    <option key={cu.id} value={cu.id}>
+                      {cu.symbol} {cu.code} (Livre: {cu.remaining_supply})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="form-field">
+                Personagem da campanha
+                <select
+                  className="input-control"
+                  value={effectiveDistChar}
+                  onChange={(e) => setDistCharId(e.target.value)}
+                >
+                  {characters.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} ({c.profile_name})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="form-field">
+                Valor (+ atribui / - remove)
+                <input
+                  type="number"
+                  className="input-control"
+                  value={distAmount}
+                  onChange={(e) => setDistAmount(Number(e.target.value))}
+                />
+              </label>
+              <button type="submit" className="btn-primary">
+                Atribuir valor
+              </button>
+            </form>
+          </div>
+        </section>
+      </div>
+    )
+  }
+
+  return (
+    <div style={{ display: 'grid', gap: 18 }}>
+      {error && <p className="error-text">{error}</p>}
+
+      {/* Inventário completo dos jogadores em cards/lista por personagem */}
+      <section className="card-panel" style={{ display: 'grid', gap: 12 }}>
+        <h3 style={{ margin: 0 }}>Inventário Completo dos Jogadores</h3>
+
+        {characters.length === 0 ? (
+          <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
+            Nenhum personagem cadastrado nesta expedição.
+          </p>
+        ) : (
+          <div className="argo-item-grid">
+            {characters.map((ch) => {
+              const charItems = playerItems.filter((it) => it.owner_character_id === ch.id)
+              return (
+                <div key={ch.id} className="sub-panel" style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <strong>{ch.name}</strong>
+                    <span className="role-badge">{ch.profile_name}</span>
+                  </div>
+
+                  {charItems.length === 0 ? (
+                    <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                      Inventário vazio.
+                    </span>
+                  ) : (
+                    <div style={{ display: 'grid', gap: 6 }}>
+                      {charItems.map((it) => (
+                        <div
+                          key={it.id}
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            padding: '6px 10px',
+                            borderRadius: 'var(--radius-sm)',
+                            background: 'var(--bg-surface)',
+                            border: '1px solid var(--border-subtle)',
+                            fontSize: '0.86rem',
+                          }}
+                        >
+                          <span>{it.name}</span>
+                          <strong className="gold-value">x{it.quantity}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
         )}
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 12,
-          }}
-        >
-          <form
-            onSubmit={handleCreateCurrency}
-            style={{
-              border: '1px solid #ccc',
-              borderRadius: 8,
-              padding: 14,
-              background: '#fafafa',
-              display: 'grid',
-              gap: 10,
-            }}
-          >
-            <strong>Criar Monetário (com Teto Máximo)</strong>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <label style={{ display: 'grid', gap: 4 }}>
-                Código (ex.: PO)
-                <input
-                  type="text"
-                  value={curCode}
-                  onChange={(e) => setCurCode(e.target.value)}
-                  required
-                  style={{ padding: 8 }}
-                />
-              </label>
-              <label style={{ display: 'grid', gap: 4 }}>
-                Ícone / Símbolo
-                <input
-                  type="text"
-                  value={curSymbol}
-                  onChange={(e) => setCurSymbol(e.target.value)}
-                  style={{ padding: 8 }}
-                />
-              </label>
-            </div>
-            <label style={{ display: 'grid', gap: 4 }}>
-              Nome da moeda
-              <input
-                type="text"
-                value={curName}
-                onChange={(e) => setCurName(e.target.value)}
-                placeholder="Ex.: Peças de Ouro"
-                required
-                style={{ padding: 8 }}
-              />
-            </label>
-            <label style={{ display: 'grid', gap: 4 }}>
-              Quantia máxima total
-              <input
-                type="number"
-                min={0}
-                value={curSupply}
-                onChange={(e) => setCurSupply(Number(e.target.value))}
-                style={{ padding: 8 }}
-              />
-            </label>
-            <button type="submit" style={{ padding: '8px 12px' }}>
-              Criar moeda
-            </button>
-          </form>
-
-          <form
-            onSubmit={handleDistributeCurrency}
-            style={{
-              border: '1px solid #ccc',
-              borderRadius: 8,
-              padding: 14,
-              background: '#fafafa',
-              display: 'grid',
-              gap: 10,
-            }}
-          >
-            <strong>Distribuir / Ajustar Saldo do Personagem</strong>
-            <label style={{ display: 'grid', gap: 4 }}>
-              Moeda
-              <select
-                value={effectiveDistCurrency}
-                onChange={(e) => setDistCurrencyId(e.target.value)}
-                style={{ padding: 8 }}
-              >
-                {currencies.map((cu) => (
-                  <option key={cu.id} value={cu.id}>
-                    {cu.symbol} {cu.code} (Livre: {cu.remaining_supply})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label style={{ display: 'grid', gap: 4 }}>
-              Personagem
-              <select
-                value={effectiveDistChar}
-                onChange={(e) => setDistCharId(e.target.value)}
-                style={{ padding: 8 }}
-              >
-                {characters.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} ({c.profile_name})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label style={{ display: 'grid', gap: 4 }}>
-              Valor (+ adiciona / - retira)
-              <input
-                type="number"
-                value={distAmount}
-                onChange={(e) => setDistAmount(Number(e.target.value))}
-                style={{ padding: 8 }}
-              />
-            </label>
-            <button type="submit" style={{ padding: '8px 12px' }}>
-              Aplicar saldo
-            </button>
-          </form>
-        </div>
       </section>
 
-      {/* Controle de Inventários dos Jogadores */}
-      <section style={{ display: 'grid', gap: 12, borderTop: '1px solid #ddd', paddingTop: 16 }}>
-        <h3 style={{ margin: 0 }}>Controle de Inventários (Adicionar / Retirar / Transferir)</h3>
+      {/* Ações de entrega, transferência e retirada */}
+      <section className="card-panel" style={{ display: 'grid', gap: 12 }}>
+        <h3 style={{ margin: 0 }}>Administrar Itens dos Personagens</h3>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 12,
-          }}
-        >
-          <form
-            onSubmit={handleGrantItem}
-            style={{
-              border: '1px solid #ccc',
-              borderRadius: 8,
-              padding: 14,
-              background: '#fafafa',
-              display: 'grid',
-              gap: 10,
-            }}
-          >
-            <strong>Adicionar Item ao Personagem</strong>
-            <label style={{ display: 'grid', gap: 4 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: 14 }}>
+          <form onSubmit={handleGrantItem} className="sub-panel" style={{ display: 'grid', gap: 10 }}>
+            <strong>Entregar Item ao Personagem</strong>
+            <label className="form-field">
               Personagem
               <select
+                className="input-control"
                 value={effectiveGrantChar}
                 onChange={(e) => setGrantCharId(e.target.value)}
-                style={{ padding: 8 }}
               >
                 {characters.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -362,67 +357,57 @@ export function MasterControlTab({
                 ))}
               </select>
             </label>
-            <label style={{ display: 'grid', gap: 4 }}>
+            <label className="form-field">
               Nome do item
               <input
                 type="text"
+                className="input-control"
                 value={grantName}
                 onChange={(e) => setGrantName(e.target.value)}
                 required
-                style={{ padding: 8 }}
               />
             </label>
-            <label style={{ display: 'grid', gap: 4 }}>
+            <label className="form-field">
               Descrição física
               <input
                 type="text"
+                className="input-control"
                 value={grantPhys}
                 onChange={(e) => setGrantPhys(e.target.value)}
-                style={{ padding: 8 }}
               />
             </label>
-            <label style={{ display: 'grid', gap: 4 }}>
+            <label className="form-field">
               Descrição de jogo
               <input
                 type="text"
+                className="input-control"
                 value={grantGame}
                 onChange={(e) => setGrantGame(e.target.value)}
-                style={{ padding: 8 }}
               />
             </label>
-            <label style={{ display: 'grid', gap: 4 }}>
+            <label className="form-field">
               Quantidade
               <input
                 type="number"
+                className="input-control"
                 min={1}
                 value={grantQty}
                 onChange={(e) => setGrantQty(Number(e.target.value))}
-                style={{ padding: 8 }}
               />
             </label>
-            <button type="submit" style={{ padding: '8px 12px' }}>
+            <button type="submit" className="btn-primary">
               Entregar item
             </button>
           </form>
 
-          <div
-            style={{
-              border: '1px solid #ccc',
-              borderRadius: 8,
-              padding: 14,
-              background: '#fafafa',
-              display: 'grid',
-              gap: 10,
-              alignContent: 'start',
-            }}
-          >
-            <strong>Retirar ou Transferir Item Entre Personagens</strong>
-            <label style={{ display: 'grid', gap: 4 }}>
+          <div className="sub-panel" style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
+            <strong>Transferir ou Retirar Item</strong>
+            <label className="form-field">
               Item atual de personagem
               <select
+                className="input-control"
                 value={effectiveItemId}
                 onChange={(e) => setSelectedItemId(e.target.value)}
-                style={{ padding: 8 }}
               >
                 {playerItems.map((it) => (
                   <option key={it.id} value={it.id}>
@@ -432,23 +417,23 @@ export function MasterControlTab({
               </select>
             </label>
 
-            <label style={{ display: 'grid', gap: 4 }}>
+            <label className="form-field">
               Quantidade
               <input
                 type="number"
+                className="input-control"
                 min={1}
                 value={actionQty}
                 onChange={(e) => setActionQty(Number(e.target.value))}
-                style={{ padding: 8 }}
               />
             </label>
 
-            <label style={{ display: 'grid', gap: 4 }}>
+            <label className="form-field">
               Transferir para personagem
               <select
+                className="input-control"
                 value={effectiveTransferChar}
                 onChange={(e) => setTransferTargetCharId(e.target.value)}
-                style={{ padding: 8 }}
               >
                 {characters.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -458,67 +443,28 @@ export function MasterControlTab({
               </select>
             </label>
 
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button
                 type="button"
+                className="btn-secondary"
                 disabled={!effectiveItemId}
                 onClick={() => void handleTransferItem()}
-                style={{ padding: '8px 12px', cursor: 'pointer', flex: 1 }}
+                style={{ flex: 1 }}
               >
                 Transferir
               </button>
               <button
                 type="button"
+                className="btn-danger"
                 disabled={!effectiveItemId}
                 onClick={() => void handleRevokeItem()}
-                style={{ padding: '8px 12px', color: 'crimson', cursor: 'pointer', flex: 1 }}
+                style={{ flex: 1 }}
               >
                 Retirar item
               </button>
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Nova Expedição */}
-      <section style={{ borderTop: '1px solid #ddd', paddingTop: 16 }}>
-        <form
-          onSubmit={handleCreateExpedition}
-          style={{
-            border: '1px solid #ccc',
-            borderRadius: 8,
-            padding: 14,
-            background: '#fafafa',
-            display: 'grid',
-            gap: 10,
-            maxWidth: 480,
-          }}
-        >
-          <strong>Criar Nova Expedição</strong>
-          <label style={{ display: 'grid', gap: 4 }}>
-            Nome da expedição
-            <input
-              type="text"
-              value={expName}
-              onChange={(e) => setExpName(e.target.value)}
-              placeholder="Ex.: Travessia das Cinzas"
-              required
-              style={{ padding: 8 }}
-            />
-          </label>
-          <label style={{ display: 'grid', gap: 4 }}>
-            Descrição
-            <input
-              type="text"
-              value={expDesc}
-              onChange={(e) => setExpDesc(e.target.value)}
-              style={{ padding: 8 }}
-            />
-          </label>
-          <button type="submit" style={{ padding: '8px 12px', justifySelf: 'start' }}>
-            Criar expedição
-          </button>
-        </form>
       </section>
     </div>
   )

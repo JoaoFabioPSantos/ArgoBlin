@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { apiRequest } from '../../core/api/client'
+import { apiRequest, getApiBaseUrl } from '../../core/api/client'
 import { EntryViewerPanel } from './EntryViewerPanel'
 import { FileUploadForm } from './FileUploadForm'
 import { FolderForm } from './FolderForm'
@@ -11,6 +11,29 @@ interface HomelinBrewerPageProps {
 }
 
 type ActivePanel = 'none' | 'folder' | 'rule' | 'upload'
+
+function FolderIcon({ filled = false }: { filled?: boolean }) {
+  return (
+    <svg
+      className="hb-folder-icon"
+      viewBox="0 0 24 24"
+      fill={filled ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+    </svg>
+  )
+}
+
+function formatBytes(bytes: number): string {
+  if (!bytes || bytes <= 0) return ''
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
 
 export function HomelinBrewerPage({ permissions }: HomelinBrewerPageProps) {
   const canPublish = permissions.includes('homelinbrewer.publish')
@@ -51,6 +74,11 @@ export function HomelinBrewerPage({ permissions }: HomelinBrewerPageProps) {
     void loadFolder(currentFolderId)
   }, [currentFolderId])
 
+  const rootFolders = useMemo(
+    () => allFolders.filter((f) => !f.parent_id),
+    [allFolders]
+  )
+
   const currentFolder = useMemo(
     () => allFolders.find((f) => f.id === currentFolderId) ?? null,
     [allFolders, currentFolderId]
@@ -70,10 +98,24 @@ export function HomelinBrewerPage({ permissions }: HomelinBrewerPageProps) {
     return chain
   }, [allFolders, currentFolder])
 
-  const filteredEntries = useMemo(() => {
-    if (typeFilter === 'all') return entries
-    return entries.filter((e) => e.entry_type === typeFilter)
-  }, [entries, typeFilter])
+  const mediaEntries = useMemo(
+    () => entries.filter((e) => e.entry_type === 'image' || e.entry_type === 'pdf'),
+    [entries]
+  )
+
+  const ruleEntries = useMemo(
+    () => entries.filter((e) => e.entry_type === 'rule'),
+    [entries]
+  )
+
+  const showMediaSection = typeFilter === 'all' || typeFilter === 'image' || typeFilter === 'pdf'
+  const showRulesSection = typeFilter === 'all' || typeFilter === 'rule'
+
+  const filteredMedia = useMemo(() => {
+    if (typeFilter === 'image') return entries.filter((e) => e.entry_type === 'image')
+    if (typeFilter === 'pdf') return entries.filter((e) => e.entry_type === 'pdf')
+    return mediaEntries
+  }, [entries, mediaEntries, typeFilter])
 
   const selectedEntry = useMemo(
     () => entries.find((e) => e.id === selectedEntryId) ?? null,
@@ -96,20 +138,21 @@ export function HomelinBrewerPage({ permissions }: HomelinBrewerPageProps) {
   }
 
   return (
-    <div style={{ display: 'grid', gap: 18 }}>
+    <div style={{ display: 'grid', gap: 16 }}>
+      {/* Topo da página + ações */}
       <div
         style={{
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'space-between',
           alignItems: 'center',
-          gap: 10,
+          gap: 12,
         }}
       >
         <div>
-          <h2 style={{ margin: 0 }}>HomelinBrewer</h2>
-          <p style={{ margin: '4px 0 0', color: '#555', fontSize: 14 }}>
-            Pastas, subpastas, regras estruturadas nos 4 pilares, imagens e PDFs.
+          <h2 style={{ margin: 0, fontSize: '1.35rem' }}>HomelinBrewer</h2>
+          <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+            Pastas, regras estruturadas nos 4 pilares, imagens e PDFs.
           </p>
         </div>
 
@@ -117,267 +160,333 @@ export function HomelinBrewerPage({ permissions }: HomelinBrewerPageProps) {
           {canPublish && (
             <button
               type="button"
+              className="btn-secondary"
               onClick={() => setActivePanel(activePanel === 'folder' ? 'none' : 'folder')}
-              style={{ padding: '8px 12px', cursor: 'pointer' }}
             >
-              + Nova Pasta
+              + Nova pasta
             </button>
           )}
           {currentFolderId && canPublish && (
             <button
               type="button"
+              className="btn-secondary"
               onClick={() => setActivePanel(activePanel === 'rule' ? 'none' : 'rule')}
-              style={{ padding: '8px 12px', cursor: 'pointer' }}
             >
-              + Nova Regra
+              + Nova regra
             </button>
           )}
           {currentFolderId && canUpload && (
             <button
               type="button"
+              className="btn-primary"
               onClick={() => setActivePanel(activePanel === 'upload' ? 'none' : 'upload')}
-              style={{ padding: '8px 12px', cursor: 'pointer' }}
             >
-              + Enviar PDF / Imagem
+              + Enviar arquivo
             </button>
           )}
           {currentFolderId && canDelete && (
             <button
               type="button"
+              className="btn-danger"
               onClick={() => void handleDeleteCurrentFolder()}
-              style={{ padding: '8px 12px', color: 'crimson', cursor: 'pointer' }}
             >
-              Excluir pasta atual
+              Excluir pasta
             </button>
           )}
         </div>
       </div>
 
-      {/* Breadcrumb de navegação */}
-      <nav
-        aria-label="Caminho de pastas"
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          gap: 6,
-          padding: '8px 12px',
-          background: '#f5f5f5',
-          borderRadius: 6,
-          fontSize: 14,
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => {
-            setSelectedEntryId(null)
-            setCurrentFolderId('')
-          }}
-          style={{
-            background: 'none',
-            border: 'none',
-            padding: 0,
-            textDecoration: 'underline',
-            cursor: 'pointer',
-            fontWeight: currentFolderId === '' ? 'bold' : 'normal',
-          }}
-        >
-          Raiz
-        </button>
-        {breadcrumbs.map((folder) => (
-          <span key={folder.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <span>/</span>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedEntryId(null)
-                setCurrentFolderId(folder.id)
-              }}
-              style={{
-                background: 'none',
-                border: 'none',
-                padding: 0,
-                textDecoration: 'underline',
-                cursor: 'pointer',
-                fontWeight: folder.id === currentFolderId ? 'bold' : 'normal',
-              }}
-            >
-              {folder.name}
-            </button>
-          </span>
-        ))}
-      </nav>
-
-      {error && <p style={{ color: 'crimson', margin: 0 }}>{error}</p>}
-
-      {activePanel === 'folder' && (
-        <FolderForm
-          parentId={currentFolderId || null}
-          parentName={currentFolder ? currentFolder.name : 'Raiz'}
-          onCancel={() => setActivePanel('none')}
-          onCreated={async (newId) => {
-            setActivePanel('none')
-            setCurrentFolderId(newId)
-            await loadFolder(newId)
-          }}
-        />
-      )}
-
-      {activePanel === 'rule' && currentFolderId && (
-        <RuleEditorForm
-          folderId={currentFolderId}
-          templates={templates}
-          onCancel={() => setActivePanel('none')}
-          onCreated={async () => {
-            setActivePanel('none')
-            await loadFolder(currentFolderId)
-          }}
-        />
-      )}
-
-      {activePanel === 'upload' && currentFolderId && (
-        <FileUploadForm
-          folderId={currentFolderId}
-          onCancel={() => setActivePanel('none')}
-          onUploaded={async () => {
-            setActivePanel('none')
-            await loadFolder(currentFolderId)
-          }}
-        />
-      )}
-
-      {loading ? (
-        <p>Carregando pastas e conteúdos...</p>
-      ) : (
-        <>
-          {/* Pastas / Subpastas */}
-          <section style={{ display: 'grid', gap: 10 }}>
-            <h3 style={{ margin: 0 }}>
-              {currentFolderId ? 'Subpastas' : 'Pastas Principais (ex.: D&D, Misc)'}
-            </h3>
-
-            {subfolders.length === 0 ? (
-              <p style={{ color: '#666', margin: 0 }}>
-                {currentFolderId
-                  ? 'Nenhuma subpasta aqui.'
-                  : 'Nenhuma pasta criada ainda. Clique em "+ Nova Pasta" para começar.'}
-              </p>
-            ) : (
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-                  gap: 10,
+      {/* Layout principal: Menu Lateral + Área de Conteúdo */}
+      <div className="hb-layout">
+        <aside className="hb-sidebar" aria-label="Navegação do HomelinBrewer">
+          <div>
+            <div className="hb-sidebar-label">Biblioteca</div>
+            <div className="hb-sidebar-list" style={{ marginTop: 6 }}>
+              <button
+                type="button"
+                className={`hb-nav-item ${currentFolderId === '' ? 'active' : ''}`}
+                onClick={() => {
+                  setSelectedEntryId(null)
+                  setCurrentFolderId('')
                 }}
               >
-                {subfolders.map((folder) => (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <FolderIcon filled={currentFolderId === ''} />
+                  <span>Raiz</span>
+                </span>
+                <span className="hb-nav-count">{rootFolders.length}</span>
+              </button>
+
+              {rootFolders.map((rf) => {
+                const isActive = currentFolderId === rf.id
+                return (
                   <button
-                    key={folder.id}
+                    key={rf.id}
                     type="button"
+                    className={`hb-nav-item ${isActive ? 'active' : ''}`}
                     onClick={() => {
                       setSelectedEntryId(null)
-                      setCurrentFolderId(folder.id)
-                    }}
-                    style={{
-                      textAlign: 'left',
-                      padding: 12,
-                      border: '1px solid #ccc',
-                      borderRadius: 6,
-                      background: '#fff',
-                      cursor: 'pointer',
+                      setCurrentFolderId(rf.id)
                     }}
                   >
-                    <div style={{ fontWeight: 'bold' }}>[Pasta] {folder.name}</div>
-                    {folder.description && (
-                      <div style={{ fontSize: 13, color: '#555', marginTop: 4 }}>
-                        {folder.description}
-                      </div>
-                    )}
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      <FolderIcon filled={isActive} />
+                      <span>{rf.name}</span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {currentFolderId && (
+            <div>
+              <div className="hb-sidebar-label">Filtrar na pasta</div>
+              <div className="hb-sidebar-list" style={{ marginTop: 6 }}>
+                {(
+                  [
+                    ['all', 'Tudo', entries.length],
+                    ['rule', 'Regras', ruleEntries.length],
+                    ['image', 'Imagens', entries.filter((e) => e.entry_type === 'image').length],
+                    ['pdf', 'PDFs', entries.filter((e) => e.entry_type === 'pdf').length],
+                  ] as const
+                ).map(([val, label, count]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    className={`hb-nav-item ${typeFilter === val ? 'active' : ''}`}
+                    onClick={() => setTypeFilter(val)}
+                  >
+                    <span>{label}</span>
+                    <span className="hb-nav-count">{count}</span>
                   </button>
                 ))}
               </div>
-            )}
-          </section>
+            </div>
+          )}
+        </aside>
 
-          {/* Conteúdos da pasta selecionada */}
-          {currentFolderId && (
-            <section style={{ display: 'grid', gap: 12 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 8,
-                }}
-              >
-                <h3 style={{ margin: 0 }}>Itens em {currentFolder?.name}</h3>
+        <div className="hb-main">
+          {/* Breadcrumb */}
+          <nav aria-label="Caminho de pastas" className="hb-breadcrumb">
+            <button
+              type="button"
+              className={`hb-crumb-btn ${currentFolderId === '' ? 'current' : ''}`}
+              onClick={() => {
+                setSelectedEntryId(null)
+                setCurrentFolderId('')
+              }}
+            >
+              Raiz
+            </button>
+            {breadcrumbs.map((folder) => (
+              <span key={folder.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ color: 'var(--text-secondary)' }}>/</span>
+                <button
+                  type="button"
+                  className={`hb-crumb-btn ${folder.id === currentFolderId ? 'current' : ''}`}
+                  onClick={() => {
+                    setSelectedEntryId(null)
+                    setCurrentFolderId(folder.id)
+                  }}
+                >
+                  {folder.name}
+                </button>
+              </span>
+            ))}
+          </nav>
 
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {(
-                    [
-                      ['all', 'Todos'],
-                      ['rule', 'Regras'],
-                      ['pdf', 'PDFs'],
-                      ['image', 'Imagens'],
-                    ] as const
-                  ).map(([val, label]) => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() => setTypeFilter(val)}
-                      style={{
-                        padding: '5px 10px',
-                        fontWeight: typeFilter === val ? 'bold' : 'normal',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {label}
-                    </button>
-                  ))}
+          {error && <p className="error-text">{error}</p>}
+
+          {activePanel === 'folder' && (
+            <FolderForm
+              parentId={currentFolderId || null}
+              parentName={currentFolder ? currentFolder.name : 'Raiz'}
+              onCancel={() => setActivePanel('none')}
+              onCreated={async (newId) => {
+                setActivePanel('none')
+                setCurrentFolderId(newId)
+                await loadFolder(newId)
+              }}
+            />
+          )}
+
+          {activePanel === 'rule' && currentFolderId && (
+            <RuleEditorForm
+              folderId={currentFolderId}
+              templates={templates}
+              onCancel={() => setActivePanel('none')}
+              onCreated={async () => {
+                setActivePanel('none')
+                await loadFolder(currentFolderId)
+              }}
+            />
+          )}
+
+          {activePanel === 'upload' && currentFolderId && (
+            <FileUploadForm
+              folderId={currentFolderId}
+              onCancel={() => setActivePanel('none')}
+              onUploaded={async () => {
+                setActivePanel('none')
+                await loadFolder(currentFolderId)
+              }}
+            />
+          )}
+
+          {loading ? (
+            <p style={{ color: 'var(--text-secondary)' }}>Carregando pastas e conteúdos...</p>
+          ) : (
+            <>
+              {/* Seção de Pastas / Subpastas */}
+              <section>
+                <div className="hb-section-header">
+                  <h3 className="hb-section-title">
+                    {currentFolderId ? 'Subpastas' : 'Pastas'}
+                  </h3>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    {subfolders.length} {subfolders.length === 1 ? 'pasta' : 'pastas'}
+                  </span>
                 </div>
-              </div>
 
-              {filteredEntries.length === 0 ? (
-                <p style={{ color: '#666', margin: 0 }}>
-                  Nenhum item encontrado nesta pasta para o filtro selecionado.
-                </p>
-              ) : (
-                <div style={{ display: 'grid', gap: 8 }}>
-                  {filteredEntries.map((item) => {
-                    const isSelected = item.id === selectedEntryId
-                    return (
+                {subfolders.length === 0 ? (
+                  <div className="card-panel" style={{ padding: 16, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                    {currentFolderId
+                      ? 'Nenhuma subpasta nesta pasta.'
+                      : 'Nenhuma pasta criada ainda. Clique em "+ Nova pasta" para começar.'}
+                  </div>
+                ) : (
+                  <div className="hb-folders-grid">
+                    {subfolders.map((folder) => (
                       <button
-                        key={item.id}
+                        key={folder.id}
                         type="button"
-                        onClick={() => setSelectedEntryId(isSelected ? null : item.id)}
-                        style={{
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          gap: 8,
-                          padding: 12,
-                          textAlign: 'left',
-                          border: isSelected ? '2px solid #222' : '1px solid #ddd',
-                          borderRadius: 6,
-                          background: isSelected ? '#f9f9f9' : '#fff',
-                          cursor: 'pointer',
+                        className="hb-folder-card"
+                        onClick={() => {
+                          setSelectedEntryId(null)
+                          setCurrentFolderId(folder.id)
                         }}
                       >
-                        <div>
-                          <strong>{item.title}</strong>
-                          <span style={{ marginLeft: 8, fontSize: 12, color: '#555' }}>
-                            [{item.entry_type.toUpperCase()}]
-                          </span>
+                        <FolderIcon />
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{folder.name}</div>
+                          {folder.description && (
+                            <div
+                              style={{
+                                fontSize: '0.82rem',
+                                color: 'var(--text-secondary)',
+                                marginTop: 4,
+                                lineHeight: 1.35,
+                              }}
+                            >
+                              {folder.description}
+                            </div>
+                          )}
                         </div>
-                        <span style={{ fontSize: 12 }}>Status: {item.status}</span>
                       </button>
-                    )
-                  })}
-                </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {/* Seção de Fotos e PDFs na pasta selecionada */}
+              {currentFolderId && showMediaSection && (
+                <section>
+                  <div className="hb-section-header">
+                    <h3 className="hb-section-title">Fotos e PDFs</h3>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      {filteredMedia.length} {filteredMedia.length === 1 ? 'arquivo' : 'arquivos'}
+                    </span>
+                  </div>
+
+                  {filteredMedia.length === 0 ? (
+                    <div className="card-panel" style={{ padding: 16, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                      Nenhum arquivo de imagem ou PDF nesta pasta.
+                    </div>
+                  ) : (
+                    <div className="hb-media-grid">
+                      {filteredMedia.map((item) => {
+                        const isSelected = item.id === selectedEntryId
+                        const sizeLabel = formatBytes(item.file_size)
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className={`hb-media-card ${isSelected ? 'selected' : ''}`}
+                            onClick={() => setSelectedEntryId(isSelected ? null : item.id)}
+                          >
+                            <div className="hb-media-thumb">
+                              {item.entry_type === 'image' ? (
+                                <img
+                                  src={`${getApiBaseUrl()}/api/homelinbrewer/files/${item.id}/raw`}
+                                  alt={item.title}
+                                />
+                              ) : (
+                                <span className="gold-value">PDF</span>
+                              )}
+                            </div>
+                            <div style={{ display: 'grid', gap: 4 }}>
+                              <strong style={{ fontSize: '0.92rem' }}>{item.title}</strong>
+                              <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                                {item.entry_type.toUpperCase()}
+                                {sizeLabel ? ` · ${sizeLabel}` : ''}
+                              </span>
+                            </div>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                </section>
               )}
 
+              {/* Seção de Regras na pasta selecionada */}
+              {currentFolderId && showRulesSection && (
+                <section>
+                  <div className="hb-section-header">
+                    <h3 className="hb-section-title">Regras (4 Pilares)</h3>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      {ruleEntries.length} {ruleEntries.length === 1 ? 'regra' : 'regras'}
+                    </span>
+                  </div>
+
+                  {ruleEntries.length === 0 ? (
+                    <div className="card-panel" style={{ padding: 16, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                      Nenhuma regra cadastrada nesta pasta.
+                    </div>
+                  ) : (
+                    <div className="hb-rules-list">
+                      {ruleEntries.map((item) => {
+                        const isSelected = item.id === selectedEntryId
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className={`hb-rule-row ${isSelected ? 'selected' : ''}`}
+                            onClick={() => setSelectedEntryId(isSelected ? null : item.id)}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                              <strong>{item.title}</strong>
+                              <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                                {item.trigger_text}
+                              </span>
+                            </div>
+                            <span
+                              className={
+                                item.status === 'approved' ? 'hb-pill-approved' : 'hb-pill-pending'
+                              }
+                            >
+                              {item.status === 'approved' ? 'Aprovado' : 'Pendente'}
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {/* Visualizador embutido */}
               {selectedEntry && (
                 <EntryViewerPanel
                   entry={selectedEntry}
@@ -389,10 +498,10 @@ export function HomelinBrewerPage({ permissions }: HomelinBrewerPageProps) {
                   onClose={() => setSelectedEntryId(null)}
                 />
               )}
-            </section>
+            </>
           )}
-        </>
-      )}
+        </div>
+      </div>
     </div>
   )
 }

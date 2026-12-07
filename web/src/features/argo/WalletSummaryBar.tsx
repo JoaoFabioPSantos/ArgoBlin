@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import type { WalletBalance } from './types'
 
 interface WalletSummaryBarProps {
@@ -6,50 +7,83 @@ interface WalletSummaryBarProps {
 }
 
 export function WalletSummaryBar({ characterName, wallet }: WalletSummaryBarProps) {
+  const [openCurrencyId, setOpenCurrencyId] = useState<string | null>(null)
+  const containerRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    function handleOutsidePointer(e: PointerEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpenCurrencyId(null)
+      }
+    }
+    document.addEventListener('pointerdown', handleOutsidePointer)
+    return () => document.removeEventListener('pointerdown', handleOutsidePointer)
+  }, [])
+
   return (
-    <div
-      style={{
-        border: '1px solid #d4d4d4',
-        borderRadius: 8,
-        padding: '10px 14px',
-        background: '#fafafa',
-        display: 'flex',
-        flexWrap: 'wrap',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: 10,
-      }}
-    >
-      <div style={{ fontSize: 13 }}>
-        <strong>Monetário de {characterName || 'Personagem'}:</strong>
+    <div className="argo-wallet-bar" ref={containerRef}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <span className="role-badge">Jogador</span>
+        <strong style={{ fontSize: '0.98rem' }}>{characterName || 'Personagem'}</strong>
       </div>
 
       {wallet.length === 0 ? (
-        <span style={{ fontSize: 13, color: '#666' }}>Nenhuma moeda cadastrada nesta expedição.</span>
+        <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+          Sem moedas nesta expedição.
+        </span>
       ) : (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          {wallet.map((w) => (
-            <div
-              key={w.currency_id}
-              title={`${w.currency_name} (${w.currency_code})`}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '4px 10px',
-                borderRadius: 999,
-                border: '1px solid #ccc',
-                background: '#fff',
-                fontSize: 13,
-              }}
-            >
-              <span aria-hidden="true" style={{ fontSize: 15, fontWeight: 'bold' }}>
-                {w.symbol}
-              </span>
-              <span>{w.currency_code}:</span>
-              <strong>{w.balance}</strong>
-            </div>
-          ))}
+          {wallet.map((w) => {
+            const isOpen = openCurrencyId === w.currency_id
+            const tooltipId = `coin-tip-${w.currency_id}`
+
+            return (
+              <div
+                key={w.currency_id}
+                className={`coin-tooltip-anchor ${isOpen ? 'is-open' : ''}`}
+                onMouseEnter={() => setOpenCurrencyId(w.currency_id)}
+                onMouseLeave={() =>
+                  setOpenCurrencyId((prev) => (prev === w.currency_id ? null : prev))
+                }
+              >
+                <button
+                  type="button"
+                  className="argo-coin-pill"
+                  aria-describedby={isOpen ? tooltipId : undefined}
+                  onFocus={() => setOpenCurrencyId(w.currency_id)}
+                  onBlur={() =>
+                    setOpenCurrencyId((prev) => (prev === w.currency_id ? null : prev))
+                  }
+                  onClick={() =>
+                    setOpenCurrencyId((prev) =>
+                      prev === w.currency_id ? null : w.currency_id
+                    )
+                  }
+                >
+                  <span className="gold-value" aria-hidden="true">
+                    {w.symbol}
+                  </span>
+                  <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>
+                    {w.currency_code}
+                  </span>
+                  <strong>{w.balance}</strong>
+                </button>
+
+                {isOpen && (
+                  <div id={tooltipId} role="tooltip" className="coin-tooltip-box">
+                    <div className="coin-tooltip-header">
+                      <span>{w.currency_name}</span>
+                      <span>{w.symbol}</span>
+                    </div>
+                    <div className="coin-tooltip-body">
+                      <span>Código: <strong>{w.currency_code}</strong></span>
+                      <span>Saldo: <strong style={{ color: 'var(--accent)' }}>{w.balance}</strong></span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </div>
       )}
     </div>

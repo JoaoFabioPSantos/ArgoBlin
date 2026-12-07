@@ -31,6 +31,13 @@ interface PermissionsAdminPageProps {
   onRoleChanged?: () => Promise<void>
 }
 
+function moduleAccentClass(modName: string): string {
+  const lower = modName.toLowerCase()
+  if (lower === 'argo') return 'mod-argo'
+  if (lower === 'homelinbrewer') return 'mod-hb'
+  return 'mod-admin'
+}
+
 export function PermissionsAdminPage({
   canAdmin,
   onRoleChanged,
@@ -162,66 +169,73 @@ export function PermissionsAdminPage({
   }
 
   if (loading) {
-    return <p>Carregando painel de cargos e permissões...</p>
+    return <p style={{ color: 'var(--text-secondary)' }}>Carregando painel de cargos e permissões...</p>
   }
 
   if (!canAdmin) {
     return (
-      <section>
-        <h2>Cargos e Permissões</h2>
-        <p>
+      <section className="card-panel" style={{ display: 'grid', gap: 14 }}>
+        <h2 style={{ margin: 0 }}>Cargos e Permissões</h2>
+        <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
           Seu perfil não possui permissão administrativa (<code>core.admin.roles</code>) para
           alterar cargos ou matriz de permissões.
         </p>
-        <h3>Jogadores cadastrados</h3>
-        <ul>
+        <h3 style={{ margin: '6px 0 0' }}>Jogadores cadastrados</h3>
+        <div style={{ display: 'grid', gap: 8 }}>
           {profiles.map((p) => (
-            <li key={p.id}>
-              {p.display_name} — cargo: <code>{p.role_slug}</code>
-            </li>
+            <div key={p.id} className="sub-panel" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong>{p.display_name}</strong>
+              <span className="role-badge">{p.role_slug}</span>
+            </div>
           ))}
-        </ul>
+        </div>
       </section>
     )
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <section>
-        <h2 style={{ marginTop: 0 }}>Cargos e Cargo Default para Novos Usuários</h2>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <section className="card-panel" style={{ display: 'grid', gap: 14 }}>
+        <div>
+          <h2 style={{ margin: 0 }}>Cargos e Cargo Default para Novos Usuários</h2>
+          <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+            Escolha um cargo para editar sua matriz de permissões ou defina o cargo padrão de entrada.
+          </p>
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
           {roles.map((r) => {
             const isSelected = r.slug === selectedRoleSlug
             return (
               <div
                 key={r.slug}
-                style={{
-                  border: isSelected ? '2px solid #222' : '1px solid #ccc',
-                  borderRadius: 6,
-                  padding: 12,
-                  minWidth: 200,
-                }}
+                className={`role-card ${isSelected ? 'selected' : ''}`}
               >
-                <div style={{ fontWeight: 'bold' }}>
-                  {r.name} (<code>{r.slug}</code>)
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <strong>{r.name}</strong>
+                  <code>{r.slug}</code>
                 </div>
-                <div style={{ fontSize: 13, marginTop: 4 }}>
-                  {r.is_default ? 'Cargo padrão de entrada (Default)' : 'Cargo secundário'}
+
+                <div style={{ fontSize: '0.84rem', marginTop: 6, color: r.is_default ? 'var(--gold)' : 'var(--text-secondary)' }}>
+                  {r.is_default ? '★ Cargo padrão de entrada (Default)' : 'Cargo secundário'}
                 </div>
-                <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+
+                <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
                   <button
                     type="button"
+                    className={isSelected ? 'btn-primary' : 'btn-secondary'}
+                    style={{ padding: '6px 12px', fontSize: '0.84rem' }}
                     onClick={() => setSelectedRoleSlug(r.slug)}
-                    style={{ padding: '6px 10px' }}
                   >
-                    Editar permissões
+                    {isSelected ? 'Editando' : 'Editar permissões'}
                   </button>
                   {!r.is_default && (
                     <button
                       type="button"
+                      className="btn-secondary"
+                      style={{ padding: '6px 12px', fontSize: '0.84rem' }}
                       disabled={saving}
                       onClick={() => void handleSetDefaultRole(r.slug)}
-                      style={{ padding: '6px 10px' }}
                     >
                       Tornar Default
                     </button>
@@ -233,83 +247,111 @@ export function PermissionsAdminPage({
         </div>
       </section>
 
-      <section>
-        <h3>
-          Matriz de Permissões — Cargo selecionado: <code>{selectedRoleSlug}</code>
-        </h3>
-        <div style={{ display: 'grid', gap: 16 }}>
-          {Object.entries(groupedPermissions).map(([modName, items]) => (
-            <div
-              key={modName}
-              style={{ border: '1px solid #ddd', borderRadius: 6, padding: 12 }}
-            >
-              <strong style={{ textTransform: 'uppercase' }}>{modName}</strong>
-              <div style={{ display: 'grid', gap: 8, marginTop: 8 }}>
-                {items.map((perm) => {
-                  const checked = Boolean(matrixMap[`${selectedRoleSlug}:${perm.key}`])
-                  return (
-                    <label
-                      key={perm.key}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'flex-start',
-                        gap: 8,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => togglePermission(perm.key)}
-                      />
-                      <span>
-                        <code>{perm.key}</code> — {perm.description}
-                      </span>
-                    </label>
-                  )
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div style={{ marginTop: 14 }}>
+      <section className="card-panel" style={{ display: 'grid', gap: 16 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+          <h3 style={{ margin: 0 }}>
+            Matriz de Permissões — <code>{selectedRoleSlug}</code>
+          </h3>
           <button
             type="button"
             disabled={saving}
+            className="btn-primary"
             onClick={() => void handleSaveRolePermissions()}
-            style={{ padding: '10px 16px', cursor: 'pointer' }}
+          >
+            {saving ? 'Salvando...' : `Salvar permissões de ${selectedRoleSlug}`}
+          </button>
+        </div>
+
+        <div style={{ display: 'grid', gap: 16 }}>
+          {Object.entries(groupedPermissions).map(([modName, items]) => {
+            const modClass = moduleAccentClass(modName)
+            return (
+              <div key={modName} className="sub-panel" style={{ display: 'grid', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span
+                    className={modClass === 'mod-argo' ? 'gold-value' : 'status-success'}
+                    style={{ textTransform: 'uppercase', fontSize: '0.85rem', letterSpacing: '0.06em' }}
+                  >
+                    {modName}
+                  </span>
+                </div>
+
+                <div style={{ display: 'grid', gap: 8 }}>
+                  {items.map((perm) => {
+                    const checked = Boolean(matrixMap[`${selectedRoleSlug}:${perm.key}`])
+                    return (
+                      <div
+                        key={perm.key}
+                        role="switch"
+                        tabIndex={0}
+                        aria-checked={checked}
+                        className={`perm-row ${checked ? 'is-checked' : ''}`}
+                        onClick={() => togglePermission(perm.key)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            togglePermission(perm.key)
+                          }
+                        }}
+                      >
+                        <div style={{ display: 'grid', gap: 3 }}>
+                          <div>
+                            <code>{perm.key}</code>
+                          </div>
+                          <span style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                            {perm.description}
+                          </span>
+                        </div>
+
+                        <div className={`checker-switch ${checked ? `checked ${modClass}` : ''}`}>
+                          <span className="checker-thumb">{checked ? '✓' : ''}</span>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        <div>
+          <button
+            type="button"
+            disabled={saving}
+            className="btn-primary"
+            onClick={() => void handleSaveRolePermissions()}
           >
             {saving ? 'Salvando...' : `Salvar permissões de ${selectedRoleSlug}`}
           </button>
         </div>
       </section>
 
-      <section>
-        <h3>Atribuição de Cargo por Usuário</h3>
+      <section className="card-panel" style={{ display: 'grid', gap: 12 }}>
+        <h3 style={{ margin: 0 }}>Atribuição de Cargo por Usuário</h3>
         <div style={{ display: 'grid', gap: 8 }}>
           {profiles.map((p) => (
             <div
               key={p.id}
+              className="sub-panel"
               style={{
                 display: 'flex',
                 flexWrap: 'wrap',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                gap: 8,
-                padding: 10,
-                border: '1px solid #e2e2e2',
-                borderRadius: 6,
+                gap: 10,
               }}
             >
-              <div>
-                <strong>{p.display_name}</strong> <code>({p.id})</code>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <strong>{p.display_name}</strong>
+                <code>{p.id}</code>
               </div>
               <select
+                className="input-control"
+                style={{ width: 'auto', minWidth: 180, padding: '7px 10px' }}
                 value={p.role_slug}
                 disabled={saving}
                 onChange={(e) => void handleChangeUserRole(p.id, e.target.value)}
-                style={{ padding: 6 }}
               >
                 {roles.map((r) => (
                   <option key={r.slug} value={r.slug}>
@@ -322,9 +364,7 @@ export function PermissionsAdminPage({
         </div>
       </section>
 
-      {feedback && (
-        <p style={{ padding: 10, background: '#f4f4f4', borderRadius: 6 }}>{feedback}</p>
-      )}
+      {feedback && <div className="feedback-banner">{feedback}</div>}
     </div>
   )
 }

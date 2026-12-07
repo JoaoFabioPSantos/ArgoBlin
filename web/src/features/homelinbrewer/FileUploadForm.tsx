@@ -63,47 +63,38 @@ export function FileUploadForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      style={{
-        border: '1px solid #ccc',
-        borderRadius: 6,
-        padding: 14,
-        background: '#fafafa',
-        display: 'grid',
-        gap: 10,
-      }}
-    >
+    <form onSubmit={handleSubmit} className="card-panel" style={{ display: 'grid', gap: 12 }}>
       <strong>Enviar PDF ou Imagem</strong>
 
-      <label style={{ display: 'grid', gap: 4 }}>
+      <label className="form-field">
         Título de exibição (opcional)
         <input
           type="text"
+          className="input-control"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Ex.: Livro de Regras da Casa v1"
-          style={{ padding: 8 }}
+          placeholder="Ex.: Mapa de Argo ou Regras v1"
         />
       </label>
 
-      <label style={{ display: 'grid', gap: 4 }}>
+      <label className="form-field">
         Arquivo (PDF, PNG, JPG, WEBP, GIF — até 25 MB)
         <input
           type="file"
+          className="input-control"
           accept=".pdf,image/png,image/jpeg,image/webp,image/gif"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           required
         />
       </label>
 
-      {error && <p style={{ color: 'crimson', margin: 0 }}>{error}</p>}
+      {error && <p className="error-text">{error}</p>}
 
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button type="submit" disabled={submitting} style={{ padding: '8px 14px' }}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button type="submit" disabled={submitting} className="btn-primary">
           {submitting ? 'Enviando...' : 'Enviar arquivo'}
         </button>
-        <button type="button" onClick={onCancel} style={{ padding: '8px 14px' }}>
+        <button type="button" onClick={onCancel} className="btn-secondary">
           Cancelar
         </button>
       </div>

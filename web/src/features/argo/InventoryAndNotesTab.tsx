@@ -60,35 +60,20 @@ export function InventoryAndNotesTab({
   }
 
   return (
-    <div style={{ display: 'grid', gap: 22 }}>
-      {error && <p style={{ color: 'crimson', margin: 0 }}>{error}</p>}
+    <div style={{ display: 'grid', gap: 20 }}>
+      {error && <p className="error-text">{error}</p>}
 
-      {/* Inventário do Personagem */}
-      <section style={{ display: 'grid', gap: 12 }}>
+      <section className="card-panel" style={{ display: 'grid', gap: 12 }}>
         <h3 style={{ margin: 0 }}>Inventário de {characterName || 'Personagem'}</h3>
 
         {inventory.length === 0 ? (
-          <p style={{ color: '#666', margin: 0 }}>Nenhum item no inventário deste personagem.</p>
+          <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
+            Nenhum item no inventário deste personagem.
+          </p>
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
-              gap: 12,
-            }}
-          >
+          <div className="argo-item-grid">
             {inventory.map((item) => (
-              <div
-                key={item.id}
-                style={{
-                  border: '1px solid #ccc',
-                  borderRadius: 8,
-                  padding: 12,
-                  background: '#fff',
-                  display: 'grid',
-                  gap: 8,
-                }}
-              >
+              <div key={item.id} className="argo-item-card">
                 {item.has_image && (
                   <img
                     src={`${getApiBaseUrl()}/api/argo/items/${item.id}/image`}
@@ -97,22 +82,22 @@ export function InventoryAndNotesTab({
                       width: '100%',
                       height: 140,
                       objectFit: 'cover',
-                      borderRadius: 6,
+                      borderRadius: 'var(--radius-sm)',
                     }}
                   />
                 )}
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                   <strong>{item.name}</strong>
-                  <span>Qtd: <strong>{item.quantity}</strong></span>
+                  <span className="gold-value">x{item.quantity}</span>
                 </div>
                 {item.physical_desc && (
-                  <div style={{ fontSize: 13, color: '#444' }}>
-                    <strong>Descrição física:</strong> {item.physical_desc}
+                  <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                    <strong style={{ color: 'var(--text-primary)' }}>Física:</strong> {item.physical_desc}
                   </div>
                 )}
                 {item.game_desc && (
-                  <div style={{ fontSize: 13, color: '#222' }}>
-                    <strong>Descrição de jogo:</strong> {item.game_desc}
+                  <div style={{ fontSize: '0.84rem', color: 'var(--text-primary)' }}>
+                    <strong>Jogo:</strong> {item.game_desc}
                   </div>
                 )}
               </div>
@@ -121,39 +106,28 @@ export function InventoryAndNotesTab({
         )}
       </section>
 
-      {/* Anotações Pessoais do Jogador */}
-      <section style={{ display: 'grid', gap: 12, borderTop: '1px solid #ddd', paddingTop: 16 }}>
+      <section className="card-panel" style={{ display: 'grid', gap: 12 }}>
         <h3 style={{ margin: 0 }}>Minhas Anotações Pessoais</h3>
 
-        <form
-          onSubmit={handleCreateNote}
-          style={{
-            border: '1px solid #ccc',
-            borderRadius: 8,
-            padding: 14,
-            background: '#fafafa',
-            display: 'grid',
-            gap: 10,
-          }}
-        >
-          <label style={{ display: 'grid', gap: 4 }}>
+        <form onSubmit={handleCreateNote} className="sub-panel" style={{ display: 'grid', gap: 10 }}>
+          <label className="form-field">
             Título da anotação
             <input
               type="text"
+              className="input-control"
               value={noteTitle}
               onChange={(e) => setNoteTitle(e.target.value)}
               placeholder="Ex.: Segredo da adaga / Plano para a próxima sessão"
               required
-              style={{ padding: 8 }}
             />
           </label>
 
-          <label style={{ display: 'grid', gap: 4 }}>
+          <label className="form-field">
             Vincular a um item (opcional)
             <select
+              className="input-control"
               value={linkedItemId}
               onChange={(e) => setLinkedItemId(e.target.value)}
-              style={{ padding: 8 }}
             >
               <option value="">Anotação geral do personagem</option>
               {inventory.map((it) => (
@@ -164,58 +138,49 @@ export function InventoryAndNotesTab({
             </select>
           </label>
 
-          <label style={{ display: 'grid', gap: 4 }}>
+          <label className="form-field">
             Conteúdo
             <textarea
               rows={3}
+              className="input-control"
               value={noteContent}
               onChange={(e) => setNoteContent(e.target.value)}
-              style={{ padding: 8 }}
             />
           </label>
 
           <button
             type="submit"
+            className="btn-primary"
             disabled={savingNote || !characterId}
-            style={{ padding: '8px 14px', justifySelf: 'start', cursor: 'pointer' }}
+            style={{ justifySelf: 'start' }}
           >
             {savingNote ? 'Salvando...' : 'Salvar anotação'}
           </button>
         </form>
 
         {notes.length === 0 ? (
-          <p style={{ color: '#666', margin: 0 }}>Nenhuma anotação criada para este personagem.</p>
+          <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
+            Nenhuma anotação criada para este personagem.
+          </p>
         ) : (
           <div style={{ display: 'grid', gap: 10 }}>
             {notes.map((n) => (
-              <div
-                key={n.id}
-                style={{
-                  border: '1px solid #ddd',
-                  borderRadius: 8,
-                  padding: 12,
-                  background: '#fff',
-                  display: 'grid',
-                  gap: 6,
-                }}
-              >
+              <div key={n.id} className="sub-panel" style={{ display: 'grid', gap: 6 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                   <strong>{n.title}</strong>
                   <button
                     type="button"
+                    className="btn-danger"
+                    style={{ padding: '4px 10px', fontSize: '0.8rem' }}
                     onClick={() => void handleDeleteNote(n.id)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: 'crimson',
-                      cursor: 'pointer',
-                    }}
                   >
                     Excluir
                   </button>
                 </div>
                 {n.content && (
-                  <p style={{ margin: 0, fontSize: 14, whiteSpace: 'pre-wrap' }}>{n.content}</p>
+                  <p style={{ margin: 0, fontSize: '0.9rem', whiteSpace: 'pre-wrap', color: 'var(--text-secondary)' }}>
+                    {n.content}
+                  </p>
                 )}
               </div>
             ))}
