@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { ProfileGate, type ActiveProfile } from './core/auth/ProfileGate'
+import { HomelinBrewerPage } from './features/homelinbrewer/HomelinBrewerPage'
 import { ModulesOverview } from './features/modules-preview/ModulesOverview'
 import { PermissionsAdminPage } from './features/permissions/PermissionsAdminPage'
 
-type RouteView = 'overview' | 'admin-permissions'
+type RouteView = 'overview' | 'homelinbrewer' | 'admin-permissions'
 
 export function App() {
   return (
@@ -28,11 +29,11 @@ function Shell({
   refreshProfile: () => Promise<void>
   onSwitchProfile: () => void
 }) {
-  const [route, setRoute] = useState<RouteView>('overview')
+  const [route, setRoute] = useState<RouteView>('homelinbrewer')
   const canAdmin = profile.permissions.includes('core.admin.roles')
 
   return (
-    <div style={{ maxWidth: 1024, margin: '0 auto', padding: 16, fontFamily: 'sans-serif' }}>
+    <div style={{ maxWidth: 1080, margin: '0 auto', padding: 16, fontFamily: 'sans-serif' }}>
       <header
         style={{
           display: 'flex',
@@ -47,7 +48,18 @@ function Shell({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <strong>ArGoblin</strong>
-          <nav style={{ display: 'flex', gap: 8 }}>
+          <nav style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => setRoute('homelinbrewer')}
+              style={{
+                padding: '6px 12px',
+                fontWeight: route === 'homelinbrewer' ? 'bold' : 'normal',
+                cursor: 'pointer',
+              }}
+            >
+              HomelinBrewer
+            </button>
             <button
               type="button"
               onClick={() => setRoute('overview')}
@@ -84,6 +96,7 @@ function Shell({
       </header>
 
       <main>
+        {route === 'homelinbrewer' && <HomelinBrewerPage permissions={profile.permissions} />}
         {route === 'overview' && <ModulesOverview permissions={profile.permissions} />}
         {route === 'admin-permissions' && (
           <PermissionsAdminPage canAdmin={canAdmin} onRoleChanged={refreshProfile} />

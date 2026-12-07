@@ -7,9 +7,11 @@ import (
 	"path/filepath"
 
 	"argoblin/api/internal/database"
+	"argoblin/api/internal/homelinbrewer"
 	"argoblin/api/internal/httpx"
 	"argoblin/api/internal/permissions"
 	"argoblin/api/internal/profile"
+	"argoblin/api/internal/storage"
 )
 
 func getEnv(key, fallback string) string {
@@ -25,8 +27,9 @@ func main() {
 	migrationsDir := getEnv("ARGOBLIN_MIGRATIONS_DIR", filepath.Join(".", "migrations"))
 	storageDir := getEnv("ARGOBLIN_STORAGE_DIR", filepath.Join(".", "storage"))
 
-	if err := os.MkdirAll(storageDir, 0o755); err != nil {
-		log.Fatalf("falha ao criar pasta de storage: %v", err)
+	store, err := storage.NewLocalDriver(storageDir)
+	if err != nil {
+		log.Fatalf("falha ao inicializar storage: %v", err)
 	}
 
 	db, err := database.ConnectAndMigrate(dbPath, migrationsDir)
@@ -35,12 +38,11 @@ func main() {
 	}
 	defer db.Close()
 
-	// Serviços e Handlers por domínio
 	permService := permissions.NewService(db)
 	permHandler := permissions.NewHandler(db, permService)
 	profileHandler := profile.NewHandler(db, permService)
+	hbHandler := homelinbrewer.NewHandler(db, permService, store)
 
-	// Registro isolado de rotas por módulo
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteJSON(w, http.StatusOK, map[string]any{"status": "ok", "service": "argoblin-api"})
@@ -48,6 +50,7 @@ func main() {
 
 	profile.RegisterRoutes(mux, profileHandler)
 	permissions.RegisterRoutes(mux, permHandler)
+	homelinbrewer.RegisterRoutes(mux, hbHandler)
 
 	log.Printf("ArGoblin API rodando em http://%s", addr)
 	if err := http.ListenAndServe(addr, httpx.WithCORS(mux)); err != nil {
