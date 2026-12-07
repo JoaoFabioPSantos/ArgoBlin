@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"argoblin/api/internal/argo"
 	"argoblin/api/internal/database"
 	"argoblin/api/internal/homelinbrewer"
 	"argoblin/api/internal/httpx"
@@ -42,6 +43,7 @@ func main() {
 	permHandler := permissions.NewHandler(db, permService)
 	profileHandler := profile.NewHandler(db, permService)
 	hbHandler := homelinbrewer.NewHandler(db, permService, store)
+	argoHandler := argo.NewHandler(db, permService, store)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
@@ -51,6 +53,7 @@ func main() {
 	profile.RegisterRoutes(mux, profileHandler)
 	permissions.RegisterRoutes(mux, permHandler)
 	homelinbrewer.RegisterRoutes(mux, hbHandler)
+	argo.RegisterRoutes(mux, argoHandler)
 
 	log.Printf("ArGoblin API rodando em http://%s", addr)
 	if err := http.ListenAndServe(addr, httpx.WithCORS(mux)); err != nil {

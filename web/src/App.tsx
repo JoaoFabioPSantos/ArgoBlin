@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { ProfileGate, type ActiveProfile } from './core/auth/ProfileGate'
+import { ArgoPage } from './features/argo/ArgoPage'
 import { HomelinBrewerPage } from './features/homelinbrewer/HomelinBrewerPage'
 import { ModulesOverview } from './features/modules-preview/ModulesOverview'
 import { PermissionsAdminPage } from './features/permissions/PermissionsAdminPage'
 
-type RouteView = 'overview' | 'homelinbrewer' | 'admin-permissions'
+type RouteView = 'overview' | 'homelinbrewer' | 'argo' | 'admin-permissions'
 
 export function App() {
   return (
@@ -29,7 +30,7 @@ function Shell({
   refreshProfile: () => Promise<void>
   onSwitchProfile: () => void
 }) {
-  const [route, setRoute] = useState<RouteView>('homelinbrewer')
+  const [route, setRoute] = useState<RouteView>('argo')
   const canAdmin = profile.permissions.includes('core.admin.roles')
 
   return (
@@ -49,6 +50,17 @@ function Shell({
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <strong>ArGoblin</strong>
           <nav style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => setRoute('argo')}
+              style={{
+                padding: '6px 12px',
+                fontWeight: route === 'argo' ? 'bold' : 'normal',
+                cursor: 'pointer',
+              }}
+            >
+              Argo
+            </button>
             <button
               type="button"
               onClick={() => setRoute('homelinbrewer')}
@@ -96,6 +108,7 @@ function Shell({
       </header>
 
       <main>
+        {route === 'argo' && <ArgoPage permissions={profile.permissions} />}
         {route === 'homelinbrewer' && <HomelinBrewerPage permissions={profile.permissions} />}
         {route === 'overview' && <ModulesOverview permissions={profile.permissions} />}
         {route === 'admin-permissions' && (
